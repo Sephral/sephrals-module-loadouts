@@ -146,7 +146,7 @@ export function captureLoadoutSettings(moduleIds, mode = SETTINGS_MODES.VISIBLE,
   };
 }
 
-function registeredDefault(key) {
+export function registeredDefault(key) {
   const config = game.settings?.settings?.get(key);
   return config && "default" in config ? { known: true, value: config.default } : { known: false };
 }

@@ -6,7 +6,8 @@
 
 import { MODULE_ID, PROFILE_SCOPES, formatDate, getThemePreference, localize, localizeHtml, sampleModules } from "./core.mjs";
 import { normalizeProfile } from "./store.mjs";
-import { SMLLoadoutsManager, filterPinnedRows, getManagerTemplateStrings, presentProfile, renderImportPreview, renderPinnedForm, renderProfileForm } from "./manager.mjs";
+import { CURRENT, SETTING_KINDS, SMLCompareApp, compareSides, profileSide } from "./compare.mjs";
+import { SMLLoadoutsManager, filterPinnedRows, getManagerTemplateStrings, getStartCardStrings, presentProfile, renderImportPreview, renderPinnedForm, renderProfileForm } from "./manager.mjs";
 import { renderConfirmContent } from "./apply.mjs";
 import { HUNT_MODES, HUNT_PHASES, HUNT_RESULTS, SMLBugHuntPanel, normalizeHuntState, presentHuntState, renderStartContent } from "./bug-hunt.mjs";
 import { evaluateStartupCheck, renderStartupCheckContent } from "./startup-check.mjs";
@@ -311,14 +312,16 @@ export function buildSampleImportPlan(now = Date.now()) {
 /* -------------------------------------------- */
 
 class SampleManager extends SMLLoadoutsManager {
-  constructor({ notices = false, ...options } = {}) {
+  constructor({ notices = false, startCard = false, ...options } = {}) {
     super(options);
     this.notices = notices;
+    this.startCard = startCard;
     this._openDetails = new Set(["sample-prep"]);
   }
 
   async _prepareContext() {
-    const entries = buildSampleLoadouts();
+    // The start card is shown for a world without loadouts of its own.
+    const entries = this.startCard ? [] : buildSampleLoadouts();
     const profiles = entries.map(({ profile, parts }) => ({ ...presentProfile(profile, { pinnedIds: ["sample-dicebox"], parts }), detailsOpen: this._openDetails.has(profile.id) }));
     this._profiles = new Map(profiles.map((profile) => [profile.id, profile]));
     const tags = Array.from(new Set(profiles.flatMap((profile) => profile.tags ?? []))).sort();
@@ -328,7 +331,9 @@ class SampleManager extends SMLLoadoutsManager {
       canManage: !this.notices,
       installationUnavailable: this.notices,
       huntRunning: this.notices,
-      hasProfiles: true,
+      startCard: { show: this.startCard, strings: getStartCardStrings() },
+      startCardOffer: false,
+      hasProfiles: profiles.length > 0,
       profiles,
       currentActiveCount: 9,
       loadoutCount: profiles.length,
@@ -342,6 +347,62 @@ class SampleManager extends SMLLoadoutsManager {
   async _onImport() {
     sampleBlocked();
   }
+}
+
+/**
+ * The two sides of the comparison sample. "Now" is a made-up running world that differs from the loadouts in modules,
+ * versions and settings. Hexcraft Terrain counts as not installed.
+ */
+export function buildSampleSides(now = Date.now()) {
+  registerSampleModules();
+  const loadouts = buildSampleLoadouts(now);
+  const current = {
+    ref: CURRENT,
+    name: localize("SML.Compare.Current"),
+    isCurrent: true,
+    moduleIds: ["sample-brightwick", "sample-dicebox", "sample-fogwalker", "sample-mapleleaf", "sample-questboard", "sample-cobalt", "sample-marrow", "sample-bellows"],
+    versions: Object.fromEntries(MODULES.map((entry) => [entry.id, entry.id === "sample-questboard" ? "1.1.0" : entry.version])),
+    settings: {},
+    profile: null
+  };
+  const stored = {
+    "sample-questboard.showCompleted": { kind: SETTING_KINDS.VALUE, value: false },
+    "sample-brightwick.radius": { kind: SETTING_KINDS.VALUE, value: 10 },
+    "sample-harrow.autoOpen": { kind: SETTING_KINDS.VALUE, value: true }
+  };
+  return { current, stored, loadouts: loadouts.map((entry) => entry.profile) };
+}
+
+class SampleCompare extends SMLCompareApp {
+  _profiles() {
+    return buildSampleSides().loadouts;
+  }
+
+  _resolve(reference) {
+    const { current, loadouts } = buildSampleSides();
+    if (reference === CURRENT) return current;
+    const profile = loadouts.find((entry) => entry.id === reference);
+    return profile ? profileSide(profile) : null;
+  }
+
+  _compare(referenceA, referenceB) {
+    const { stored } = buildSampleSides();
+    const a = this._resolve(referenceA);
+    const b = this._resolve(referenceB);
+    for (const [side, other] of [[a, b], [b, a]]) {
+      if (!side.isCurrent) continue;
+      side.settings = Object.fromEntries(Object.keys(other.settings).map((key) => [key, stored[key] ?? { kind: SETTING_KINDS.DEFAULT }]));
+    }
+    return { a, b, ...compareSides(a, b, { installed: (id) => id !== "sample-hexcraft" }) };
+  }
+}
+
+async function openCompareSample(id, refs) {
+  const appId = sampleId(MODULE_ID, id);
+  await foundry.applications.instances.get(appId)?.close({ animate: false });
+  const app = markSample(new SampleCompare({ ...refs, id: appId, actions: sampleActions(SMLCompareApp, ["swapSides"]) }));
+  await app.render({ force: true });
+  return app;
 }
 
 class SampleHuntPanel extends SMLBugHuntPanel {
@@ -418,6 +479,9 @@ export function sampleWindows() {
   return [
     entry("Loadouts", "list", "List", () => openManagerSample("list")),
     entry("Loadouts", "notices", "Notices", () => openManagerSample("notices", { notices: true })),
+    entry("Loadouts", "start-card", "StartCard", () => openManagerSample("start-card", { startCard: true })),
+    entry("Loadouts", "compare", "Compare", () => openCompareSample("compare", { a: "sample-night", b: "sample-prep" })),
+    entry("Loadouts", "compare-now", "CompareNow", () => openCompareSample("compare-now", { a: CURRENT, b: "sample-prep" })),
 
     entry("Questions", "save", "Save", () => dialog("save", {
       title: localize("SML.Dialog.SaveCurrent.Title"),

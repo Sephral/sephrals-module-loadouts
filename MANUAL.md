@@ -14,6 +14,8 @@ Open the manager from Foundry's settings menu via **Sephral’s Module Loadouts*
 * Installation loadouts are shared by every gamemaster and every browser of the installation
 * Compare each loadout with the current state: modules to enable or disable, missing modules, settings that would change, modules updated since the loadout was saved and libraries nothing needs
 * Missing modules link to their package page and keep their manifest URL, so they are easy to install
+* Start with two loadouts made by one click, *Now* and *Minimal*, while the manager is still empty
+* Compare two loadouts, or a loadout with the running modules, and apply either side from the comparison
 * Pin modules that a loadout never switches on or off
 * Apply a loadout after a summary of everything that changes
 * Switch back after an apply: the previous modules and settings are saved automatically and the last three snapshots are kept
@@ -34,6 +36,28 @@ Counters with a value of zero are hidden. Open **Module changes** on a loadout t
 Click a tag above the list to show only the loadouts with that tag. Click it again to show all loadouts. The search box looks at names, descriptions and tags. Both filters stay in place while the manager is open.
 
 The manager design is a personal setting, so every browser can keep its own look.
+
+## Start loadouts
+
+While a world has fewer than two loadouts of its own (world and installation loadouts together, the automatic snapshots do not count), the manager shows a card with two start loadouts. Each has its own button, **Save both** makes both at once. They are saved as world loadouts with the tag `starter`, and you can edit, duplicate or delete them like any other loadout. A name that is taken gets a number.
+
+* **Now** is the modules that are active right now together with the visible settings of those modules. Its name holds the date. Apply it later to come back to this state.
+* **Minimal** is Module Loadouts and the modules it needs, nothing else. It is the same set the bug hunt starts from. Use it for troubleshooting: if the problem is gone, a module caused it. Pinned modules stay as they are, like with every loadout.
+
+**Not now** hides the card. The world setting **Offer start loadouts** (default on) is the same switch: dismissing turns it off, and the **Start loadouts** button in the manager's toolbar, which shows while the card is hidden, turns it on again. Players never see the manager, so the card only concerns gamemasters.
+
+## Comparing loadouts
+
+**Compare** in the toolbar opens the comparison window, and **Compare with now** on a loadout opens it with that loadout against the running modules. Both sides are chosen in lists that hold every loadout (also the automatic snapshots) and *Now (running modules)*. The arrows swap the sides.
+
+The window shows:
+
+* the modules only in the first, only in the second and in both (the shared list is folded), each with the version it was saved with or that is installed
+* modules that are not installed here, also marked in the lists
+* modules in both whose version differs
+* saved settings that differ, with the module, the readable setting name and the value on each side. *not saved* means the loadout does not carry that setting, so applying it leaves the setting alone. A setting that is saved as *default* shows the default value. The running world answers with its stored value, or the default
+
+Each side that is a loadout has an **Apply** button. It opens the usual preview of everything that changes and asks before anything is switched, like Apply in the manager. The running modules cannot be applied, so they have no button. The window follows changes to the loadouts while it is open.
 
 ## World and installation loadouts
 
@@ -110,8 +134,8 @@ The module can take part in a small usage report shared by all of Sephral’s mo
 With the GM’s consent only the active GM’s browser counts, and it sends at most one report a day. The counts are kept in a hidden world setting, so all browsers and computers of the GM count together, and turning the statistics off deletes them. A copy of a world gets its own world ID. The question lists everything the report contains, from the Foundry version to a random world ID. For Module Loadouts it holds:
 
 * on how many of the last 30 days the module was used
-* how often loadouts are saved (and whether with settings) and applied, loadouts are exported or imported, pinned modules are saved, a bug hunt starts, an apply is undone in the check after the restart and the self test runs
-* the settings *Manager design*, *Language* and *Check after restart* (only the chosen option)
+* how often loadouts are saved (and whether with settings), start loadouts are created, loadouts are compared and applied, loadouts are exported or imported, pinned modules are saved, a bug hunt starts, an apply is undone in the check after the restart and the self test runs
+* the settings *Manager design*, *Language*, *Check after restart* and *Offer start loadouts* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 
 No names, chat messages, notes, dice results or other content of the world are sent.
@@ -178,14 +202,16 @@ The module API is available at `game.modules.get("sephrals-module-loadouts").api
 | `apply(idOrName, { confirm = true, settings = true })` | Applies a loadout. It asks first unless `confirm` is `false`. `settings: false` leaves the saved settings out. Returns `true` when modules or settings changed. |
 | `applyWithout(moduleIds, { confirm = true, saveAs })` | Switches off the given modules and the active modules that need them, everything else stays as it is. The given modules are switched off even when they are pinned. `saveAs` names a world loadout of the current modules, saved after the confirmation and right before the switch, so applying it switches back (a loadout with that name is replaced). It asks first unless `confirm` is `false`. Returns `true` when modules changed. Sephral’s Performance Doctor uses it to test the world without the modules that cost time. |
 | `saveCurrent(name, { scope, description, tags, settings })` | Saves the active modules. `scope` is `"world"` (default) or `"global"` for an installation loadout. `settings` is `"visible"` or `"all"` to take the settings along. A loadout with the same name in that scope is replaced. Returns the saved loadout. |
-| `compare(idOrName)` | Returns `{ toEnable, toDisable, missing, settings }` as lists of module ids and setting keys. |
+| `compare(idOrName)` | Returns `{ toEnable, toDisable, missing, settings }` as lists of module ids and setting keys: what the loadout would change here. |
+| `compare(a, b, { open = false })` | Compares two loadouts. `a` and `b` are a loadout id or name, or `"current"` for the running modules. Returns `{ a, b, onlyA, onlyB, both, notInstalled, versions, settings, identical }`: `a` and `b` are `{ name, current }`, the module lists hold ids, `notInstalled` is `[{ id, in }]` with `in` as `"a"`, `"b"` or `"both"`, `versions` is `[{ id, a, b }]` and `settings` is `[{ key, a, b }]` where each side is `{ kind: "value" | "default" | "absent", value }`. `open: true` opens the comparison window too. Returns `null` (with a notice) when a loadout is unknown. |
+| `createStarters(kinds, { scope })` | Saves the start loadouts. `kinds` is `["now", "minimal"]` (default) or one of them, `scope` is `"world"` (default) or `"global"`. Returns the saved loadouts. Needs the permission to manage modules. |
 | `getProfiles()` | Returns all saved loadouts. |
 | `getPinned()` | Returns the ids of the pinned modules. |
 | `setPinned(ids)` | Pins exactly these modules. Returns the stored ids. |
 | `bugHunt({ pattern })` | Opens the bug hunt, with an error text filled in, or the window of the running hunt. |
 | `openManager()` | Opens the manager window. |
 | `runSelfTest({ report = true })` | Runs the self test. Returns `{ problems, checks }`. `report: false` leaves out the chat message. |
-| `samples()` | Returns the sample windows: the manager with made-up loadouts, the questions and the bug hunt steps, filled with made-up modules. Nothing is saved or switched. The translator of Sephral’s modules uses them to show every text. |
+| `samples()` | Returns the sample windows: the manager with made-up loadouts, the manager with the start card, the comparison of two loadouts and of a loadout with the running modules, the questions and the bug hunt steps, filled with made-up modules. Nothing is saved or switched. The translator of Sephral’s modules uses them to show every text. |
 | `saveDebugFile()` | Saves the debug file of Sephral’s modules (GM). See [Debug file](#debug-file). |
 
 `apply`, `applyWithout`, `saveCurrent` and the bug hunt need the permission to manage modules, just like the manager. Missing or incompatible required dependencies still stop an apply.

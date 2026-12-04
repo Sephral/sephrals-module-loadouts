@@ -1,0 +1,104 @@
+<div class="sml-app sml-compare flexcol" data-ui-theme="{{uiTheme}}">
+  <section class="sml-hero">
+    <div class="sml-eyebrow">{{strings.eyebrow}}</div>
+    <div class="sml-heading-block">
+      <h2>{{strings.title}}</h2>
+      <p class="notes sml-summary">{{strings.intro}}</p>
+    </div>
+  </section>
+
+  <section class="sml-panel sml-compare-panel">
+    <div class="sml-compare-pick">
+      <label class="sml-compare-side">
+        <span class="sml-detail-label">{{strings.sideA}}</span>
+        <select name="side-a">{{#each optionsA}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+      <button type="button" class="sml-icon-action sml-compare-swap" data-action="swapSides" title="{{strings.swap}}" aria-label="{{strings.swap}}">
+        <i class="fa-solid fa-right-left"></i>
+      </button>
+      <label class="sml-compare-side">
+        <span class="sml-detail-label">{{strings.sideB}}</span>
+        <select name="side-b">{{#each optionsB}}<option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
+    </div>
+
+    {{#if hasComparison}}
+    <div class="sml-compare-body flexcol">
+      {{#if view.identical}}
+      <section class="sml-banner sml-banner-info" data-role="identical">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>{{strings.identical}}</span>
+      </section>
+      {{/if}}
+
+      <div class="sml-compare-columns">
+        <div class="sml-detail-group is-disable" data-group="onlyA">
+          <span class="sml-detail-label">{{strings.onlyA}} ({{view.onlyA.length}})</span>
+          <ul>
+            {{#each view.onlyA}}<li>{{title}}{{#if version}} <span class="sml-detail-note">{{version}}</span>{{/if}}{{#if missing}} <span class="sml-badge sml-badge-warning">{{@root.strings.notInstalled}}</span>{{/if}}</li>
+            {{else}}<li class="notes">{{@root.strings.noneHere}}</li>{{/each}}
+          </ul>
+        </div>
+        <div class="sml-detail-group is-enable" data-group="onlyB">
+          <span class="sml-detail-label">{{strings.onlyB}} ({{view.onlyB.length}})</span>
+          <ul>
+            {{#each view.onlyB}}<li>{{title}}{{#if version}} <span class="sml-detail-note">{{version}}</span>{{/if}}{{#if missing}} <span class="sml-badge sml-badge-warning">{{@root.strings.notInstalled}}</span>{{/if}}</li>
+            {{else}}<li class="notes">{{@root.strings.noneHere}}</li>{{/each}}
+          </ul>
+        </div>
+      </div>
+
+      {{#if view.versions.length}}
+      <div class="sml-detail-group is-changed" data-group="versions">
+        <span class="sml-detail-label">{{strings.versions}} ({{view.versions.length}})</span>
+        <ul>{{#each view.versions}}<li>{{title}}: {{a}} &rarr; {{b}}</li>{{/each}}</ul>
+      </div>
+      {{/if}}
+
+      {{#if view.missing.length}}
+      <div class="sml-detail-group is-missing" data-group="missing">
+        <span class="sml-detail-label">{{strings.missing}} ({{view.missing.length}})</span>
+        <ul>{{#each view.missing}}<li>{{title}}</li>{{/each}}</ul>
+      </div>
+      {{/if}}
+
+      {{#if view.settings.length}}
+      <div class="sml-detail-group is-settings" data-group="settings">
+        <span class="sml-detail-label">{{strings.settings}} ({{view.settings.length}})</span>
+        <table class="sml-compare-settings">
+          <thead><tr><th>{{strings.settingName}}</th><th>{{strings.nameA}}</th><th>{{strings.nameB}}</th></tr></thead>
+          <tbody>
+            {{#each view.settings}}
+            <tr><td><span class="sml-setting-name">{{module}}: {{label}}</span></td><td>{{a}}</td><td>{{b}}</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+      {{/if}}
+
+      <details class="sml-profile-details" data-group="both">
+        <summary>{{strings.both}} ({{view.both.length}})</summary>
+        <ul class="sml-compare-both">{{#each view.both}}<li>{{title}}{{#if version}} <span class="sml-detail-note">{{version}}</span>{{/if}}</li>{{/each}}</ul>
+      </details>
+    </div>
+
+    <footer class="sml-compare-foot">
+      {{#if applyA}}
+      <button type="button" class="sml-inline-action is-primary" data-action="applyA" {{#unless canApply}}disabled{{/unless}}>
+        <i class="fa-solid fa-bolt"></i> <span>{{applyLabelA}}</span>
+      </button>
+      {{/if}}
+      {{#if applyB}}
+      <button type="button" class="sml-inline-action is-primary" data-action="applyB" {{#unless canApply}}disabled{{/unless}}>
+        <i class="fa-solid fa-bolt"></i> <span>{{applyLabelB}}</span>
+      </button>
+      {{/if}}
+    </footer>
+    {{else}}
+    <section class="sml-banner sml-banner-warning" data-role="pick-two">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>{{strings.pickTwo}}</span>
+    </section>
+    {{/if}}
+  </section>
+</div>

@@ -63,3 +63,15 @@ test("the list of samples has unique ids and writes nothing", () => {
   assert.ok(list.length >= 15);
   assert.deepEqual(env.state.settingDocumentCalls, []);
 });
+
+test("the comparison sample differs from the loadouts in modules, versions and settings and lists a module that is not installed", () => {
+  const { current, stored, loadouts } = __test__.buildSampleSides();
+  const prep = __test__.profileSide(loadouts[0]);
+  current.settings = Object.fromEntries(Object.keys(prep.settings).map((key) => [key, stored[key]]));
+  const result = __test__.compareSides(current, prep, { installed: (id) => id !== "sample-hexcraft" });
+  assert.ok(result.onlyA.length && result.onlyB.length && result.both.length);
+  assert.deepEqual(result.versions.map((entry) => entry.id), ["sample-questboard"]);
+  assert.ok(result.settings.length >= 2);
+  assert.deepEqual(result.notInstalled.map((entry) => entry.id), ["sample-hexcraft"]);
+  assert.ok(__test__.sampleWindows().some((entry) => entry.id === "start-card"));
+});

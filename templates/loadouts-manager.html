@@ -35,10 +35,20 @@
           <i class="fa-solid fa-thumbtack"></i>
           <span>{{strings.pinned}}</span>
         </button>
+        <button type="button" class="sml-inline-action" data-action="compareLoadouts" {{#unless hasProfiles}}disabled{{/unless}}>
+          <i class="fa-solid fa-code-compare"></i>
+          <span>{{strings.compare}}</span>
+        </button>
         <button type="button" class="sml-inline-action" data-action="bugHunt" {{#unless canManage}}disabled{{/unless}}>
           <i class="fa-solid fa-magnifying-glass"></i>
           <span>{{strings.bugHunt}}</span>
         </button>
+        {{#if startCardOffer}}
+        <button type="button" class="sml-inline-action" data-action="startShow" title="{{strings.startAgainHint}}">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>{{strings.startAgain}}</span>
+        </button>
+        {{/if}}
         <button type="button" class="sml-inline-action" data-action="exportProfiles" {{#unless hasProfiles}}disabled{{/unless}}>
           <i class="fa-solid fa-file-export"></i>
           <span>{{strings.export}}</span>
@@ -73,6 +83,44 @@
       <i class="fa-solid fa-magnifying-glass"></i>
       <span>{{strings.huntRunning}}</span>
       <button type="button" class="sml-inline-action" data-action="bugHunt">{{strings.huntOpen}}</button>
+    </section>
+    {{/if}}
+
+    {{#if startCard.show}}
+    <section class="sml-start-card" data-role="start-card">
+      <header class="sml-start-head">
+        <div>
+          <h3 class="sml-start-title"><i class="fa-solid fa-wand-magic-sparkles"></i> {{startCard.strings.title}}</h3>
+          <p class="notes sml-start-body">{{startCard.strings.body}}</p>
+        </div>
+        <button type="button" class="sml-icon-action" data-action="startDismiss" title="{{startCard.strings.dismissHint}}" aria-label="{{startCard.strings.dismiss}}">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+      <div class="sml-start-options">
+        <div class="sml-start-option">
+          <strong>{{startCard.strings.nowTitle}}</strong>
+          <span class="notes">{{startCard.strings.nowHint}}</span>
+          <button type="button" class="sml-inline-action" data-action="startCreate" data-kind="now" {{#unless canManage}}disabled{{/unless}}>
+            <i class="fa-solid fa-floppy-disk"></i> <span>{{startCard.strings.create}}</span>
+          </button>
+        </div>
+        <div class="sml-start-option">
+          <strong>{{startCard.strings.minimalTitle}}</strong>
+          <span class="notes">{{startCard.strings.minimalHint}}</span>
+          <button type="button" class="sml-inline-action" data-action="startCreate" data-kind="minimal" {{#unless canManage}}disabled{{/unless}}>
+            <i class="fa-solid fa-floppy-disk"></i> <span>{{startCard.strings.create}}</span>
+          </button>
+        </div>
+      </div>
+      <footer class="sml-start-foot">
+        <button type="button" class="sml-inline-action is-primary" data-action="startCreate" data-kind="both" {{#unless canManage}}disabled{{/unless}}>
+          <i class="fa-solid fa-bolt"></i> <span>{{startCard.strings.createBoth}}</span>
+        </button>
+        <button type="button" class="sml-inline-action" data-action="startDismiss">
+          <i class="fa-solid fa-eye-slash"></i> <span>{{startCard.strings.dismiss}}</span>
+        </button>
+      </footer>
     </section>
     {{/if}}
 
@@ -189,6 +237,10 @@
               <i class="fa-solid fa-pen"></i>
               <span>{{../strings.edit}}</span>
             </button>
+            <button type="button" class="sml-inline-action" data-action="compareProfile" data-profile-id="{{id}}">
+              <i class="fa-solid fa-code-compare"></i>
+              <span>{{../strings.compareOne}}</span>
+            </button>
             <button type="button" class="sml-inline-action" data-action="duplicateProfile" data-profile-id="{{id}}" {{#unless ../canManage}}disabled{{/unless}}>
               <i class="fa-solid fa-copy"></i>
               <span>{{../strings.duplicate}}</span>
@@ -203,11 +255,13 @@
       {{/each}}
     </section>
     {{else}}
+    {{#unless startCard.show}}
     <section class="sml-empty-state flexcol">
       <i class="fa-solid fa-cubes-stacked"></i>
       <h3 class="sml-empty-title">{{strings.emptyTitle}}</h3>
       <p class="notes sml-empty-copy">{{strings.emptyBody}}</p>
     </section>
+    {{/unless}}
     {{/if}}
   </section>
 </div>

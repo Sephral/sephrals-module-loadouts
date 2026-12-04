@@ -12,6 +12,7 @@ export const INSTALLATION_REVISION_SETTING = "installationRevision";
 export const INSTALLATION_MIGRATED_SETTING = "installationMigrated";
 export const BUG_HUNT_SETTING = "bugHunt";
 export const ACKNOWLEDGED_VERSIONS_SETTING = "acknowledgedVersions";
+export const SHOW_START_CARD_SETTING = "showStartCard";
 // The Foundry version the module was last verified against. Raise it with every release tested on a newer one.
 export const TESTED_VERSIONS = Object.freeze({ core: "14.371" });
 export const STORAGE_VERSION = 2;

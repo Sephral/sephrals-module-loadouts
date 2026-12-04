@@ -8,6 +8,8 @@ import * as startupCheck from "./startup-check.mjs";
 import * as apply from "./apply.mjs";
 import * as bugHunt from "./bug-hunt.mjs";
 import * as manager from "./manager.mjs";
+import * as compare from "./compare.mjs";
+import * as starters from "./starters.mjs";
 import * as selfTest from "./selftest.mjs";
 import * as sampleWindows from "./sample-windows.js";
 import { registerDebug } from "./debug.mjs";
@@ -27,6 +29,7 @@ const {
   INSTALLATION_REVISION_SETTING,
   MODULE_ID,
   PINNED_MODULES_SETTING,
+  SHOW_START_CARD_SETTING,
   TESTED_VERSIONS,
   UI_LANGUAGE_SETTING,
   UI_THEMES,
@@ -134,6 +137,16 @@ Hooks.once("init", () => {
     }
   });
 
+  game.settings.register(MODULE_ID, SHOW_START_CARD_SETTING, {
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    name: localize("SML.Settings.StartCard.Name"),
+    hint: localize("SML.Settings.StartCard.Hint"),
+    onChange: () => refreshManager()
+  });
+
   game.settings.register(MODULE_ID, CHECK_MARKER_SETTING, {
     scope: "world",
     config: false,
@@ -175,8 +188,8 @@ Hooks.once("init", () => {
   registerDebug();
 
   registerUsage(MODULE_ID, {
-    features: ["loadoutApplied", "loadoutSaved", "loadoutSettings", "loadoutsExported", "loadoutsImported", "pinnedSaved", "bugHuntStarted", "checkUndo", "selfTestRun"],
-    settings: [UI_THEME_SETTING, UI_LANGUAGE_SETTING, CHECK_DISPLAY_SETTING]
+    features: ["loadoutApplied", "loadoutSaved", "loadoutSettings", "loadoutsExported", "loadoutsImported", "pinnedSaved", "bugHuntStarted", "checkUndo", "selfTestRun", "starterCreated", "loadoutCompared"],
+    settings: [UI_THEME_SETTING, UI_LANGUAGE_SETTING, CHECK_DISPLAY_SETTING, SHOW_START_CARD_SETTING]
   });
 
   game.keybindings.register(MODULE_ID, "openManager", {
@@ -239,7 +252,9 @@ function createApi() {
     apply: apply.apiApply,
     applyWithout: apply.apiApplyWithout,
     saveCurrent: apply.apiSaveCurrent,
-    compare: apply.apiCompare,
+    // One argument: what the loadout would change here. Two: a comparison of two loadouts (or "current"), see compare.mjs
+    compare: (a, b, options = {}) => b === undefined ? apply.apiCompare(a) : compare.apiCompareLoadouts(a, b, options),
+    createStarters: (kinds, options = {}) => starters.createStarters(kinds, options),
     getPinned: store.getPinnedModuleIds,
     setPinned: store.setPinnedModuleIds,
     bugHunt: (options = {}) => bugHunt.readHuntState() ? bugHunt.openBugHuntPanel() : bugHunt.openBugHuntStart(options),
@@ -259,6 +274,8 @@ export const __test__ = {
   ...apply,
   ...bugHunt,
   ...manager,
+  ...compare,
+  ...starters,
   ...selfTest,
   ...sampleWindows,
   refreshLocalizedUi,

@@ -61,6 +61,8 @@ import {
   findUnusedLibraries
 } from "./apply.mjs";
 import { openBugHuntPanel, openBugHuntStart, readHuntState } from "./bug-hunt.mjs";
+import { CURRENT, getCompareApp, openCompare } from "./compare.mjs";
+import { STARTER_KINDS, createStarters, isStartCardEnabled, setStartCardEnabled, shouldOfferStartCard } from "./starters.mjs";
 import { countFeature, markUsed } from "./usage.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -72,6 +74,7 @@ let managerApp = null;
 // force does nothing for a window that is not open.
 setManagerRefresher(() => {
   managerApp?.render();
+  getCompareApp()?.render();
 });
 
 export function getManagerApp() {
@@ -237,7 +240,27 @@ export function getManagerTemplateStrings({ worldName, currentActiveCount, world
     packagePage: localize("SML.Manager.PackagePage"),
     copyManifest: localize("SML.Manager.CopyManifest"),
     autoBadge: localize("SML.Manager.AutoBadge"),
-    autoHint: localize("SML.Manager.AutoHint", { count: MAX_AUTO_SNAPSHOTS })
+    autoHint: localize("SML.Manager.AutoHint", { count: MAX_AUTO_SNAPSHOTS }),
+    compare: localize("SML.Actions.Compare"),
+    compareOne: localize("SML.Actions.CompareOne"),
+    startAgain: localize("SML.Starter.Again"),
+    startAgainHint: localize("SML.Starter.AgainHint")
+  };
+}
+
+// The texts of the start card.
+export function getStartCardStrings() {
+  return {
+    title: localize("SML.Starter.Title"),
+    body: localize("SML.Starter.Body"),
+    nowTitle: localize("SML.Starter.Now.Title"),
+    nowHint: localize("SML.Starter.Now.Hint"),
+    minimalTitle: localize("SML.Starter.Minimal.Title"),
+    minimalHint: localize("SML.Starter.Minimal.Hint"),
+    create: localize("SML.Starter.Create"),
+    createBoth: localize("SML.Starter.CreateBoth"),
+    dismiss: localize("SML.Starter.Dismiss"),
+    dismissHint: localize("SML.Starter.DismissHint")
   };
 }
 
@@ -541,6 +564,21 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
       },
       openSettings() {
         return openModuleSettings();
+      },
+      compareLoadouts() {
+        openCompare({ a: CURRENT, b: this._profiles.values().next().value?.id ?? null });
+      },
+      compareProfile(_event, target) {
+        openCompare({ a: CURRENT, b: target.dataset.profileId });
+      },
+      startCreate(_event, target) {
+        return this._onStartCreate(target.dataset.kind);
+      },
+      startDismiss() {
+        return this._guard(() => setStartCardEnabled(false));
+      },
+      startShow() {
+        return this._guard(() => setStartCardEnabled(true));
       }
     }
   };
@@ -604,9 +642,13 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
     const worldCount = getProfilesForScope(PROFILE_SCOPES.WORLD).profiles.length;
     const worldName = game.world?.title ?? game.world?.id ?? "-";
 
+    const startCardOn = isStartCardEnabled();
+    const startCard = shouldOfferStartCard({ profiles: getAllProfiles(), enabled: startCardOn });
     return {
       ...context,
       strings: getManagerTemplateStrings({ worldName, currentActiveCount, worldCount, globalCount, pinnedCount: pinnedIds.length }),
+      startCard: { show: startCard, strings: getStartCardStrings() },
+      startCardOffer: !startCardOn,
       canManage: canManageModules(),
       installationUnavailable: !isInstallationStoreAvailable(),
       huntRunning: Boolean(readHuntState()),
@@ -791,6 +833,13 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
     if (!saved) return;
     notifySettingsCapture(result.settings, captured);
     ui.notifications?.info(localizeHtml("SML.Notification.ProfileSaved", { name: duplicated.name }));
+    this.render();
+  }
+
+  // One click: the chosen starters ("now", "minimal" or both) are saved.
+  async _onStartCreate(kind) {
+    const kinds = kind === STARTER_KINDS.NOW || kind === STARTER_KINDS.MINIMAL ? [kind] : [STARTER_KINDS.NOW, STARTER_KINDS.MINIMAL];
+    await this._guard(() => createStarters(kinds));
     this.render();
   }
 

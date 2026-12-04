@@ -138,6 +138,7 @@ test("registers settings, menu, keybinding, and ready API", async () => {
     "installationRevision",
     "pendingCheck",
     "pinnedModules",
+    "showStartCard",
     "uiLanguage",
     "uiTheme",
     // Hidden consent setting of the usage statistics (scripts/usage.mjs).
@@ -149,6 +150,10 @@ test("registers settings, menu, keybinding, and ready API", async () => {
   assert.equal(displaySetting.data.scope, "world");
   assert.equal(displaySetting.data.config, true);
   assert.equal(displaySetting.data.default, __test__.CHECK_DISPLAY_MODES.PROBLEMS);
+  const startCardSetting = env.state.registerCalls.find((entry) => entry.key === __test__.SHOW_START_CARD_SETTING);
+  assert.equal(startCardSetting.data.scope, "world");
+  assert.equal(startCardSetting.data.config, true);
+  assert.equal(startCardSetting.data.default, true);
   const markerSetting = env.state.registerCalls.find((entry) => entry.key === __test__.CHECK_MARKER_SETTING);
   assert.equal(markerSetting.data.scope, "world");
   assert.equal(markerSetting.data.config, false);
@@ -180,7 +185,7 @@ test("registers settings, menu, keybinding, and ready API", async () => {
 
   await env.hooks.trigger("ready");
   const api = env.game.modules.get(__test__.MODULE_ID).api;
-  assert.deepEqual(Object.keys(api).sort(), ["apply", "applyWithout", "bugHunt", "compare", "getPinned", "getProfiles", "openManager", "runSelfTest", "samples", "saveCurrent", "saveDebugFile", "setPinned"]);
+  assert.deepEqual(Object.keys(api).sort(), ["apply", "applyWithout", "bugHunt", "compare", "createStarters", "getPinned", "getProfiles", "openManager", "runSelfTest", "samples", "saveCurrent", "saveDebugFile", "setPinned"]);
   assert.equal(Object.values(api).every((entry) => typeof entry === "function"), true);
 
   const manager = api.openManager();

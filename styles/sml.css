@@ -994,3 +994,178 @@
   opacity: 0.8;
   font-size: var(--font-size-12, 0.85em);
 }
+
+/* Start card of the manager and the comparison window. */
+.sml-start-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(181, 81, 45, 0.32);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(181, 81, 45, 0.1), rgba(255, 255, 255, 0.7));
+}
+
+.sml-start-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.sml-start-title {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--sml-ink);
+}
+
+.sml-start-title i {
+  color: var(--sml-accent);
+}
+
+.sml-start-body {
+  margin: 0.15rem 0 0;
+}
+
+.sml-start-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem;
+}
+
+.sml-start-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid rgba(71, 54, 41, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.sml-start-option .notes {
+  flex: 1 1 auto;
+  font-size: 0.78rem;
+  line-height: 1.25;
+}
+
+.sml-start-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sml-compare-panel {
+  overflow: hidden;
+}
+
+.sml-compare-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.sml-compare-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.sml-compare-side select {
+  width: 100%;
+}
+
+.sml-compare-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  gap: 0.5rem;
+  padding-right: 0.2rem;
+}
+
+.sml-compare-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.9rem;
+}
+
+.sml-compare-settings {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.sml-app .sml-compare-settings,
+.sml-app .sml-compare-settings thead,
+.sml-app .sml-compare-settings tbody tr,
+.sml-app .sml-compare-settings th,
+.sml-app .sml-compare-settings td {
+  background: transparent;
+  color: inherit;
+}
+
+.sml-app .sml-compare-settings th {
+  font-weight: 700;
+  color: var(--sml-muted);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-compare-settings th {
+  color: rgba(240, 240, 224, 0.7);
+}
+
+.sml-compare-settings th,
+.sml-compare-settings td {
+  padding: 0.18rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--sml-line);
+  overflow-wrap: anywhere;
+}
+
+.sml-compare-both {
+  columns: 2;
+  margin: 0.2rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.sml-compare-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-start-card,
+.sml-app[data-ui-theme="foundry"] .sml-start-option {
+  background: rgba(42, 44, 49, 0.78);
+  border: 1px solid rgba(218, 197, 167, 0.22);
+  border-radius: 6px;
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-start-title {
+  color: var(--color-light-1, #f0f0e0);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-start-body,
+.sml-app[data-ui-theme="foundry"] .sml-start-option .notes {
+  color: rgba(240, 240, 224, 0.74);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-compare-settings th,
+.sml-app[data-ui-theme="foundry"] .sml-compare-settings td {
+  border-bottom-color: rgba(218, 197, 167, 0.16);
+}
+
+@media (max-width: 640px) {
+  .sml-compare-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sml-compare-both {
+    columns: 1;
+  }
+}

@@ -13,6 +13,7 @@
 * **Save your setup:** store the active modules as a named loadout with a description and tags.
 * **Bring your settings along:** a loadout can carry the world settings of its modules. Start a new world, apply your loadout and the modules arrive configured.
 * **See before you switch:** every loadout shows which modules it would enable, disable or cannot find, which settings would change and which modules were updated since you saved it.
+* **A start in one click:** one click makes the loadouts *Now* and *Minimal* in an empty manager, and any two loadouts, or one against your running modules, can be compared side by side.
 * **Undo included:** before every switch your current modules and settings are saved automatically. One click takes you back.
 * **Checked after the restart:** the next start tells you if a module of the loadout did not come up or threw errors, and offers to undo the switch right there.
 * **Bug hunt:** something broke and you do not know which module did it? The bug hunt switches off half of the suspects per restart, watches for your error message and names the culprit after a few steps. Your modules come back at the end.
