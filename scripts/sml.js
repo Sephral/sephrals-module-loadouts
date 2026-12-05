@@ -15,6 +15,8 @@ import * as sampleWindows from "./sample-windows.js";
 import { registerDebug } from "./debug.mjs";
 import { saveDebugFile } from "./debug-file.mjs";
 import { registerHubModule } from "./hub.mjs";
+import { registerTips, tipUsed } from "./tips.mjs";
+import { managerTips } from "./manager-tips.mjs";
 import { countFeature, registerUsage } from "./usage.mjs";
 
 const {
@@ -42,6 +44,7 @@ const {
 
 Hooks.once("init", () => {
   registerHubModule({ moduleId: MODULE_ID, tested: TESTED_VERSIONS });
+  registerTips(MODULE_ID, managerTips());
 
   game.settings.register(MODULE_ID, WORLD_PROFILES_SETTING, {
     scope: "world",
@@ -233,6 +236,7 @@ Hooks.once("ready", async () => {
     // The gamemaster chose Undo in the check window already, so no second question.
     undo: (snapshot) => {
       countFeature(MODULE_ID, "checkUndo");
+      tipUsed(MODULE_ID, "checkUndo");
       return apply.applyProfile(snapshot, { confirm: core.CONFIRM_MODES.NEVER });
     },
     hunt: (errorText) => bugHunt.openBugHuntStart({ pattern: errorText })

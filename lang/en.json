@@ -326,5 +326,11 @@
   "SML.Notification.CompareUnknown": "One of the two loadouts was not found.",
   "SML.Sample.StartCard": "Manager with the start card",
   "SML.Sample.Compare": "Compare two loadouts",
-  "SML.Sample.CompareNow": "Compare a loadout with now"
+  "SML.Sample.CompareNow": "Compare a loadout with now",
+  "SML.Tips.compare": "\"Compare\" shows which modules, versions and settings two loadouts differ in.",
+  "SML.Tips.pinned": "Pinned modules stay as they are when you apply a loadout, for example a module that must always stay on.",
+  "SML.Tips.bugHunt": "\"Bug Hunt\" switches modules off and on step by step until you know which one causes a problem.",
+  "SML.Tips.import": "\"Import\" brings loadouts back from a file, for example from another installation.",
+  "SML.Tips.undo": "If a loadout causes trouble at the start, the check offers \"Undo\" and switches back to the previous modules.",
+  "SML.Sample.Tips": "Tips (Did you know?)"
 }

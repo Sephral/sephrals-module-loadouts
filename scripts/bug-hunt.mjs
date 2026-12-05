@@ -31,6 +31,7 @@ import {
   startupCapture
 } from "./startup-check.mjs";
 import { countFeature } from "./usage.mjs";
+import { tipUsed } from "./tips.mjs";
 
 export const HUNT_MODES = Object.freeze({
   ERROR: "error",
@@ -254,6 +255,7 @@ export async function startBugHunt({ mode = HUNT_MODES.MANUAL, pattern = "", kee
   });
   const state = { ...draft, snapshotId: snapshot.id };
   countFeature(MODULE_ID, "bugHuntStarted");
+  tipUsed(MODULE_ID, "bugHuntStarted");
   await switchToStep(state);
   return state;
 }

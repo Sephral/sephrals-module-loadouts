@@ -171,6 +171,10 @@ Good to know:
 
 Loadouts without a scope are imported as installation loadouts.
 
+## Tips
+
+The setting **Show tips (Did you know?)** shows a short tip at the top of the loadout manager about a feature this browser has not used yet in this world, for example comparing loadouts, pinned modules or the bug hunt. **Show me** points at the button, the arrow shows the next tip, the cross hides a tip for good, **No tips** switches the line off. Personal setting, on by default. Nothing is sent anywhere.
+
 ## Self test
 
 **Run self test** in the module settings checks what the manager relies on in Foundry, without changing anything. It covers:

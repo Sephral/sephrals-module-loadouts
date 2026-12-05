@@ -21,6 +21,7 @@ import {
 import { findProfile, getAllProfiles, scopeLabel, sortProfilesForDisplay } from "./store.mjs";
 import { applyProfile } from "./apply.mjs";
 import { countFeature } from "./usage.mjs";
+import { tipUsed } from "./tips.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -319,6 +320,7 @@ export function openCompare({ a = CURRENT, b = null } = {}) {
   if (!compareApp?.rendered) compareApp = new SMLCompareApp(refs);
   else compareApp.refs = refs;
   countFeature(MODULE_ID, "loadoutCompared");
+  tipUsed(MODULE_ID, "loadoutCompared");
   void compareApp.render({ force: true });
   return compareApp;
 }
@@ -339,6 +341,7 @@ export function apiCompareLoadouts(a, b, { open = false } = {}) {
   }
   if (open) openCompare({ a: comparison.a.ref, b: comparison.b.ref });
   countFeature(MODULE_ID, "loadoutCompared");
+  tipUsed(MODULE_ID, "loadoutCompared");
   return {
     a: { name: comparison.a.name, current: comparison.a.isCurrent },
     b: { name: comparison.b.name, current: comparison.b.isCurrent },

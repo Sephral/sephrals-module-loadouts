@@ -11,7 +11,8 @@ import { SMLLoadoutsManager, filterPinnedRows, getManagerTemplateStrings, getSta
 import { renderConfirmContent } from "./apply.mjs";
 import { HUNT_MODES, HUNT_PHASES, HUNT_RESULTS, SMLBugHuntPanel, normalizeHuntState, presentHuntState, renderStartContent } from "./bug-hunt.mjs";
 import { evaluateStartupCheck, renderStartupCheckContent } from "./startup-check.mjs";
-import { markSample, openSampleDialog, sampleActions, sampleBlocked, sampleId } from "./samples.mjs";
+import { markSample, openSampleDialog, openSampleHtml, sampleActions, sampleBlocked, sampleId } from "./samples.mjs";
+import { tipListHtml } from "./tips.mjs";
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -583,7 +584,11 @@ export function sampleWindows() {
           { label: localize("SML.Check.Hunt"), icon: "fa-solid fa-magnifying-glass" }
         ]
       });
-    })
+    }),
+    {
+      id: "tips", group: group("Questions"), label: label("Tips"),
+      open: () => openSampleHtml({ moduleId: MODULE_ID, id: "tips", title: label("Tips"), width: 560, body: tipListHtml(MODULE_ID) })
+    }
   ];
 }
 

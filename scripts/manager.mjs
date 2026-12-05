@@ -64,6 +64,7 @@ import { openBugHuntPanel, openBugHuntStart, readHuntState } from "./bug-hunt.mj
 import { CURRENT, getCompareApp, openCompare } from "./compare.mjs";
 import { STARTER_KINDS, createStarters, isStartCardEnabled, setStartCardEnabled, shouldOfferStartCard } from "./starters.mjs";
 import { countFeature, markUsed } from "./usage.mjs";
+import { renderTip, tipUsed } from "./tips.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const KEEP_SETTINGS = "keep";
@@ -670,6 +671,7 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
     const element = this.element;
     applyManagerTheme(element, context?.uiTheme ?? getThemePreference());
     this._labelSettingsButton();
+    renderTip(element.querySelector(".window-content"), MODULE_ID, { app: this });
 
     // Filtering hides cards in place instead of re-rendering, so the search box keeps its focus.
     const search = element.querySelector('[data-role="filter-search"]');
@@ -874,6 +876,7 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
     if (!ids) return;
     const saved = await setPinnedModuleIds(ids);
     countFeature(MODULE_ID, "pinnedSaved");
+    tipUsed(MODULE_ID, "pinnedSaved");
     ui.notifications?.info(localize("SML.Notification.PinnedSaved", { count: saved.length }));
     this.render();
   }
@@ -901,7 +904,10 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
 
     try {
       const imported = await importProfilesFromFile(file, { choose: chooseImport });
-      if (imported) countFeature(MODULE_ID, "loadoutsImported");
+      if (imported) {
+        countFeature(MODULE_ID, "loadoutsImported");
+        tipUsed(MODULE_ID, "loadoutsImported");
+      }
       this.render();
     } catch (error) {
       ui.notifications?.error(localizeHtml("SML.Notification.ImportFailed", {

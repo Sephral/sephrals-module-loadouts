@@ -326,5 +326,11 @@
   "SML.Notification.CompareUnknown": "Eines der beiden Loadouts wurde nicht gefunden.",
   "SML.Sample.StartCard": "Manager mit der Startkarte",
   "SML.Sample.Compare": "Zwei Loadouts vergleichen",
-  "SML.Sample.CompareNow": "Ein Loadout mit jetzt vergleichen"
+  "SML.Sample.CompareNow": "Ein Loadout mit jetzt vergleichen",
+  "SML.Tips.compare": "„Vergleichen“ zeigt, in welchen Modulen, Versionen und Einstellungen sich zwei Loadouts unterscheiden.",
+  "SML.Tips.pinned": "Angeheftete Module bleiben beim Anwenden eines Loadouts, wie sie sind, zum Beispiel ein Modul, das immer an bleiben soll.",
+  "SML.Tips.bugHunt": "Die „Fehlersuche“ schaltet Module Schritt für Schritt aus und an, bis du den Verursacher eines Problems kennst.",
+  "SML.Tips.import": "„Importieren“ holt Loadouts aus einer Datei zurück, zum Beispiel von einer anderen Installation.",
+  "SML.Tips.undo": "Macht ein Loadout beim Start Ärger, bietet die Prüfung „Rückgängig“ an und schaltet auf die vorigen Module zurück.",
+  "SML.Sample.Tips": "Tipps (Wusstest du?)"
 }

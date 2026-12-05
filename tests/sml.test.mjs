@@ -139,6 +139,8 @@ test("registers settings, menu, keybinding, and ready API", async () => {
     "pendingCheck",
     "pinnedModules",
     "showStartCard",
+    // The tips switch of the tips library (scripts/tips.mjs).
+    "tips",
     "uiLanguage",
     "uiTheme",
     // Hidden consent setting of the usage statistics (scripts/usage.mjs).
