@@ -45,6 +45,9 @@ export async function checkIntegrations() {
 
   // The layers button in Manage Modules hangs on the render hook, which Foundry names after the class.
   check(foundry.applications?.sidebar?.apps?.ModuleManagement?.name === "ModuleManagement", "ModuleManagement");
+  // The module list asks Foundry's dependency question and counts documents with a helper of Foundry's window.
+  check(typeof foundry.applications?.settings?.DependencyResolution?.prototype?._getRootRequiredBy === "function"
+    && typeof foundry.applications?.sidebar?.apps?.ModuleManagement?.prototype?._formatDocumentSummary === "function", "ModuleList");
   check(game.keybindings?.actions?.has?.(`${MODULE_ID}.openManager`) === true, "Hotkey");
   check(game.i18n?.has?.("SML.Title") === true, "Texts");
 

@@ -4,7 +4,7 @@ This manual covers the details. For a quick overview see the [README](README.md)
 
 ## Opening the manager
 
-The module management button in Foundry's settings sidebar (**Manage Modules** on Foundry 13, **Module Management** on Foundry 14) opens the manager. Foundry's own module list opens with Shift+click on that button or with the cube in the manager's title bar. The world setting **Loadouts instead of module list** (default on) gives the button back to Foundry. The manager also opens from Foundry's settings menu via **Sephral’s Module Loadouts** (`Open Loadout Manager`), with the layers icon in the title bar of Foundry's module list or with `Ctrl + Shift + L`. Managing loadouts needs the Foundry permission to manage modules. Gamemasters without it see the loadouts read-only, players without it cannot open the manager. The gear in the manager's title bar opens the module settings.
+The module management button in Foundry's settings sidebar (**Manage Modules** on Foundry 13, **Module Management** on Foundry 14) opens the manager on its module list. Foundry's own module list opens with Shift+click on that button or with the cube in the manager's title bar. The world setting **Module list in the Loadout Manager** (default on) gives the button back to Foundry. The manager also opens from Foundry's settings menu via **Sephral’s Module Loadouts** (`Open Loadout Manager`), with the layers icon in the title bar of Foundry's module list or with `Ctrl + Shift + L`. Managing loadouts needs the Foundry permission to manage modules. Gamemasters without it see the loadouts read-only, players without it cannot open the manager. The gear in the manager's title bar opens the module settings.
 
 ## Features
 
@@ -26,6 +26,19 @@ The module management button in Foundry's settings sidebar (**Manage Modules** o
 * Filter loadouts by tag or search their names, descriptions and tags
 * Choose the manager design in the module settings (`Signature` or `Foundry Default`)
 * Sephral’s Module Loadouts always stays active when a loadout is applied, so the manager never disables itself
+
+## Module list
+
+The tab **Modules** does what Foundry's module management does:
+
+* every installed module of this game system with a tick for active, its version with Foundry's compatibility badge, icons for compendiums and translations, the documents of the world that belong to it and a pin for pinned modules
+* filters **All**, **Active** and **Inactive** with counts, a search over name, ID and author, and **Show descriptions** for description, authors, links and required modules
+* ticking a module with dependencies asks Foundry's own question which of them to switch on too, unticking one asks whether to switch off the dependencies nothing else needs
+* a module that another ticked module requires cannot be unticked, a module whose dependency is missing or too old, or that does not fit the game system version, cannot be ticked (the tooltip says why), and modules the world or the game system require stay ticked
+* **Deactivate all** unticks every module except Module Loadouts and the required ones
+* **Save and reload** checks the dependencies like Foundry does, saves the ticks and asks Foundry's reload question
+
+Unlike Foundry's list it marks every tick that is not saved yet with *on* or *off*, counts them under the list and shows a dot on the tab, also while you look at the loadouts. **Reset** drops the ticks. **Save as loadout** saves the ticked modules as a loadout without switching anything. Before saving, the modules that run now are kept as an automatic snapshot, so **Apply** on that snapshot in the loadouts tab undoes the change. Gamemasters without the permission to manage modules see the active modules only.
 
 ## Working with the manager
 
@@ -135,7 +148,8 @@ With the GM’s consent only the active GM’s browser counts, and it sends at m
 
 * on how many of the last 30 days the module was used
 * how often loadouts are saved (and whether with settings), start loadouts are created, loadouts are compared and applied, loadouts are exported or imported, pinned modules are saved, a bug hunt starts, an apply is undone in the check after the restart and the self test runs
-* the settings *Manager design*, *Language*, *Check after restart*, *Offer start loadouts* and *Loadouts instead of module list* (only the chosen option)
+* how often the module list is saved and how often its ticks become a loadout
+* the settings *Manager design*, *Language*, *Check after restart*, *Offer start loadouts* and *Module list in the Loadout Manager* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 
 No names, chat messages, notes, dice results or other content of the world are sent.
@@ -180,7 +194,7 @@ The setting **Show tips (Did you know?)** shows a short tip at the top of the lo
 **Run self test** in the module settings checks what the manager relies on in Foundry, without changing anything. It covers:
 
 * the module configuration and the reload prompt
-* the button in Manage Modules and the hotkey
+* the button in Manage Modules, the hotkey and Foundry's dependency question for the module list
 * a loadout of the active modules, which has to match the active modules
 * the storage of world settings and a round trip of the settings of the active modules
 * the installation file and your permissions to upload files and to manage modules

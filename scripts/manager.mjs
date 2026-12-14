@@ -12,6 +12,7 @@ import {
   escapeHtml,
   formatDate,
   getCurrentActiveModuleIds,
+  getModuleConfigurationSettingKey,
   getRegisteredSettingValue,
   getThemePreference,
   localize,
@@ -67,9 +68,21 @@ import { CURRENT, getCompareApp, openCompare } from "./compare.mjs";
 import { STARTER_KINDS, createStarters, isStartCardEnabled, setStartCardEnabled, shouldOfferStartCard } from "./starters.mjs";
 import { countFeature, markUsed } from "./usage.mjs";
 import { renderTip, tipUsed } from "./tips.mjs";
+import {
+  MODULE_FILTERS,
+  buildModuleRows,
+  countRows,
+  formatDocumentSummary,
+  rowVisible,
+  saveModuleSelection,
+  summarizeDraft
+} from "./module-list.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const KEEP_SETTINGS = "keep";
+
+// The two tabs of the manager: the module list (what Foundry's Manage Modules window does) and the loadouts.
+export const MANAGER_TABS = Object.freeze({ MODULES: "modules", LOADOUTS: "loadouts" });
 
 let managerApp = null;
 
@@ -84,7 +97,8 @@ export function getManagerApp() {
   return managerApp;
 }
 
-export function openManager() {
+// "tab" opens the manager on that tab, without it the manager keeps the tab it shows (the loadouts when it opens).
+export function openManager({ tab = null } = {}) {
   if (!canOpenManager()) {
     ui.notifications?.error(localize("SML.Notification.ManageModulesRequired"));
     return null;
@@ -92,6 +106,7 @@ export function openManager() {
   markUsed(MODULE_ID);
   if (!managerApp) managerApp = new SMLLoadoutsManager();
   const app = managerApp;
+  if (Object.values(MANAGER_TABS).includes(tab)) app._tab = tab;
   // The installation file may have changed in another world or browser.
   void loadInstallationStore({ force: true }).finally(() => app.render({ force: true }));
   return app;
@@ -124,7 +139,7 @@ export function replacesModuleButton() {
   return getRegisteredSettingValue(REPLACE_MODULE_BUTTON_SETTING, true) !== false;
 }
 
-// The "Manage Modules" button of the settings sidebar opens the loadout manager (setting replaceModuleButton).
+// The "Manage Modules" button of the settings sidebar opens the module list of the manager (setting replaceModuleButton).
 // The listener sits on the button itself and stops the click before the sidebar's own action handler sees it.
 // Shift+click, users who may not open the manager and the setting switched off keep Foundry's list.
 export function takeOverModuleButton(html) {
@@ -137,7 +152,7 @@ export function takeOverModuleButton(html) {
     if (event.shiftKey || !replacesModuleButton() || !canOpenManager()) return;
     event.preventDefault();
     event.stopPropagation();
-    openManager();
+    openManager({ tab: MANAGER_TABS.MODULES });
   });
   return button;
 }
@@ -278,7 +293,72 @@ export function getManagerTemplateStrings({ worldName, currentActiveCount, world
     compare: localize("SML.Actions.Compare"),
     compareOne: localize("SML.Actions.CompareOne"),
     startAgain: localize("SML.Starter.Again"),
-    startAgainHint: localize("SML.Starter.AgainHint")
+    startAgainHint: localize("SML.Starter.AgainHint"),
+    tabsLabel: localize("SML.Tabs.Label"),
+    tabModules: localize("SML.Tabs.Modules"),
+    tabLoadouts: localize("SML.Tabs.Loadouts"),
+    unsavedDot: localize("SML.Modules.Unsaved")
+  };
+}
+
+// The texts of the module list. "editable" picks the hint for users who may switch modules.
+export function getModuleListStrings({ editable = true, expanded = false } = {}) {
+  return {
+    title: localize("SML.Modules.Title"),
+    hint: localize(editable ? "SML.Modules.Hint" : "SML.Modules.HintView"),
+    searchLabel: localize("SML.Modules.SearchLabel"),
+    searchPlaceholder: localize("SML.Modules.SearchPlaceholder"),
+    filterLabel: localize("SML.Modules.FilterLabel"),
+    expand: localize(expanded ? "SML.Modules.Collapse" : "SML.Modules.Expand"),
+    empty: localize("SML.Modules.Empty"),
+    turnsOn: localize("SML.Modules.TurnsOn"),
+    turnsOff: localize("SML.Modules.TurnsOff"),
+    turnsOnHint: localize("SML.Modules.TurnsOnHint"),
+    turnsOffHint: localize("SML.Modules.TurnsOffHint"),
+    pinned: localize("SML.Modules.Pinned"),
+    compendium: localize("SML.Modules.Compendium"),
+    languages: localize("SML.Modules.Languages"),
+    url: localize("SML.Modules.Url"),
+    readme: localize("SML.Modules.Readme"),
+    bugs: localize("SML.Modules.Bugs"),
+    requires: localize("SML.Modules.Requires"),
+    reset: localize("SML.Modules.Reset"),
+    deactivateAll: localize("SML.Modules.DeactivateAll"),
+    deactivateAllHint: localize("SML.Modules.DeactivateAllHint"),
+    saveAsLoadout: localize("SML.Modules.SaveAsLoadout"),
+    saveAsLoadoutHint: localize("SML.Modules.SaveAsLoadoutHint"),
+    save: localize("SML.Modules.Save")
+  };
+}
+
+// "Not saved yet: 2 on, 1 off" under the module list (only the parts that are not zero), or "No changes".
+export function describeModuleChanges({ on = [], off = [] } = {}) {
+  if (!on.length && !off.length) return localize("SML.Modules.NoChanges");
+  const parts = [];
+  if (on.length) parts.push(localize("SML.Modules.ChangesOn", { count: on.length }));
+  if (off.length) parts.push(localize("SML.Modules.ChangesOff", { count: off.length }));
+  return localize("SML.Modules.Changes", { changes: parts.join(", ") });
+}
+
+// The data of the module list for the template. "checked" and "configured" as in buildModuleRows.
+export function presentModuleList({ checked, configured, editable, filter, query, expanded, rows = null }) {
+  const list = rows ?? buildModuleRows({ checked, configured, editable });
+  const counts = countRows(list);
+  const filters = editable ? Object.values(MODULE_FILTERS) : [MODULE_FILTERS.ACTIVE];
+  const desired = list.filter((row) => row.checked).map((row) => row.id);
+  const changes = summarizeDraft(desired, new Set(list.filter((row) => row.active).map((row) => row.id)));
+  return {
+    rows: list.map((row) => ({ ...row, visible: rowVisible(row, { filter, query }) })),
+    filters: filters.map((id) => ({
+      id,
+      label: localize(`SML.Modules.Filter.${id}`, { count: counts[id] }),
+      active: id === filter
+    })),
+    query,
+    expanded,
+    dirty: changes.on.length + changes.off.length > 0,
+    summary: describeModuleChanges(changes),
+    strings: getModuleListStrings({ editable, expanded })
   };
 }
 
@@ -362,13 +442,14 @@ export function readProfileForm(form) {
 }
 
 // The form of the save, edit and duplicate buttons. null: closed or an empty name (with a hint).
-export async function promptProfileData(profile = null, duplicate = false) {
+// "titleKey" names a new loadout that is not the current state (the ticks of the module list).
+export async function promptProfileData(profile = null, duplicate = false, { titleKey = "SML.Dialog.SaveCurrent.Title" } = {}) {
   const initial = profile ?? { name: "", description: "", tags: [], scope: PROFILE_SCOPES.WORLD, settings: null };
   const dialogTitle = duplicate
     ? localize("SML.Dialog.Duplicate.Title", { name: initial.name })
     : profile
       ? localize("SML.Dialog.Edit.Title", { name: initial.name })
-      : localize("SML.Dialog.SaveCurrent.Title");
+      : localize(titleKey);
 
   const result = await foundry.applications.api.DialogV2.wait({
     window: { title: dialogTitle, icon: "fa-solid fa-layer-group" },
@@ -616,18 +697,50 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
       },
       startShow() {
         return this._guard(() => setStartCardEnabled(true));
+      },
+      switchTab(_event, target) {
+        const tab = target.dataset.tab;
+        if (!Object.values(MANAGER_TABS).includes(tab) || tab === this._tab) return;
+        this._tab = tab;
+        this.render();
+      },
+      moduleFilter(_event, target) {
+        if (!Object.values(MODULE_FILTERS).includes(target.dataset.filter)) return;
+        this._moduleView.filter = target.dataset.filter;
+        this._applyModuleFilter();
+      },
+      toggleModuleDescriptions() {
+        this._moduleView.expanded = !this._moduleView.expanded;
+        this.render();
+      },
+      deactivateAllModules() {
+        return this._onDeactivateAllModules();
+      },
+      resetModules() {
+        this._moduleDraft.clear();
+        this.render();
+      },
+      saveModules() {
+        return this._onSaveModules();
+      },
+      saveModulesAsLoadout() {
+        return this._onSaveModulesAsLoadout();
       }
     }
   };
 
   static PARTS = {
-    main: { template: `modules/${MODULE_ID}/templates/loadouts-manager.html`, scrollable: [".sml-profile-list"] }
+    main: { template: `modules/${MODULE_ID}/templates/loadouts-manager.html`, scrollable: [".sml-profile-list", ".sml-module-list"] }
   };
 
   // Filter and open details live on the instance, so they survive re-renders until the window closes.
   _filter = { search: "", tag: null };
   _openDetails = new Set();
   _profiles = new Map();
+  _tab = MANAGER_TABS.LOADOUTS;
+  // Ticks that differ from what the world runs (module id -> ticked), kept until saved, reset or the window closes.
+  _moduleDraft = new Map();
+  _moduleView = { filter: MODULE_FILTERS.ALL, query: "", expanded: false };
 
   get title() {
     return localize("SML.Title");
@@ -692,12 +805,29 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
 
     const startCardOn = isStartCardEnabled();
     const startCard = shouldOfferStartCard({ profiles: getAllProfiles(), enabled: startCardOn });
+    const canManage = canManageModules();
+    const tabModules = this._tab === MANAGER_TABS.MODULES;
+    // Users who may not switch modules see what runs, like in Foundry's window.
+    if (!canManage) this._moduleView.filter = MODULE_FILTERS.ACTIVE;
+    const moduleList = presentModuleList({
+      checked: (id) => this._isModuleChecked(id),
+      configured: this._configuredModules(),
+      editable: canManage,
+      filter: this._moduleView.filter,
+      query: this._moduleView.query,
+      expanded: this._moduleView.expanded,
+      rows: tabModules ? null : []
+    });
+    // On the loadouts tab the list is not built, the dot only needs to know whether ticks wait to be saved.
+    if (!tabModules) moduleList.dirty = this._moduleDraft.size > 0;
     return {
       ...context,
+      tabModules,
+      moduleList,
       strings: getManagerTemplateStrings({ worldName, currentActiveCount, worldCount, globalCount, pinnedCount: pinnedIds.length }),
       startCard: { show: startCard, strings: getStartCardStrings() },
       startCardOffer: !startCardOn,
-      canManage: canManageModules(),
+      canManage,
       installationUnavailable: !isInstallationStoreAvailable(),
       huntRunning: Boolean(readHuntState()),
       hasProfiles: profiles.length > 0,
@@ -743,6 +873,206 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
     }
 
     this._applyFilter();
+    this._wireModuleList(element);
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Module list
+  // ---------------------------------------------------------------------------------------------
+
+  // Ticked in the list: the draft if the user changed it, otherwise what the world runs. Foundry's dependency question
+  // asks the same method of its own window.
+  _isModuleChecked(id) {
+    if (this._moduleDraft.has(id)) return this._moduleDraft.get(id);
+    return this._configuredModules().has(id);
+  }
+
+  _setModuleChecked(id, checked) {
+    if (checked === this._configuredModules().has(id)) this._moduleDraft.delete(id);
+    else this._moduleDraft.set(id, checked);
+  }
+
+  // The modules the world runs (its saved configuration). Read without sorting: Foundry's dependency question asks
+  // once per installed module.
+  _configuredModules() {
+    const configuration = game.settings.get("core", getModuleConfigurationSettingKey()) ?? {};
+    return new Set(Object.keys(configuration).filter((id) => configuration[id] === true && game.modules.has(id)));
+  }
+
+  // What Foundry's dependency question chose: the root module and the dependencies left ticked in it.
+  _onSelectDependencies(formData, enabling) {
+    for (const [id, checked] of Object.entries(formData ?? {})) {
+      if (!game.modules.has(id)) continue;
+      this._setModuleChecked(id, enabling ? Boolean(checked) : !checked);
+    }
+    this._syncModuleRows();
+  }
+
+  // Foundry's dependency question lists the documents that would be lost through this helper of its window.
+  _formatDocumentSummary(counts, verbose, module) {
+    return formatDocumentSummary(counts, verbose, module);
+  }
+
+  // Every installed module ticked right now, also those for other game systems that the list does not show.
+  _desiredModuleIds() {
+    return Array.from(game.modules.keys()).filter((id) => this._isModuleChecked(id));
+  }
+
+  _wireModuleList(element) {
+    const list = element?.querySelector(".sml-module-list");
+    if (!list) return;
+    const search = element.querySelector('[data-role="module-search"]');
+    search?.addEventListener("input", () => {
+      this._moduleView.query = search.value ?? "";
+      this._applyModuleFilter();
+    });
+    search?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") event.preventDefault();
+    });
+    for (const input of list.querySelectorAll('.sml-module-row input[type="checkbox"]')) {
+      input.addEventListener("change", (event) => this._onModuleToggle(event));
+    }
+    this._applyModuleFilter();
+    this._syncModuleRows();
+  }
+
+  // Like Foundry's window: a module with dependencies asks which of them to switch along, a module that another ticked
+  // module requires cannot be unticked.
+  _onModuleToggle(event) {
+    const input = event.currentTarget ?? event.target;
+    const id = input?.name;
+    const module = game.modules.get(id);
+    if (!module) return;
+    const enabling = input.checked;
+    this._setModuleChecked(id, enabling);
+
+    const DependencyResolution = foundry.applications?.settings?.DependencyResolution;
+    if (DependencyResolution) {
+      try {
+        const resolver = new DependencyResolution({ root: module, manager: this, enabling });
+        const requiredBy = resolver._getRootRequiredBy?.() ?? new Set();
+        if (requiredBy.size || resolver.needsResolving) {
+          this._setModuleChecked(id, !enabling);
+          input.checked = !enabling;
+          if (requiredBy.size) {
+            ui.notifications?.error(localizeHtml("SML.Modules.StillNeeded", {
+              module: module.title,
+              dependents: game.i18n.getListFormatter().format(Array.from(requiredBy).map((entry) => entry.title))
+            }));
+          } else {
+            void resolver.render({ force: true });
+          }
+        }
+      } catch (error) {
+        console.warn(`${MODULE_ID} | Dependency check failed`, error);
+      }
+    }
+    this._syncModuleRows();
+  }
+
+  // Updates the rows, the summary and the buttons in place, so a tick keeps the focus and the scroll position.
+  _syncModuleRows(root = this.element) {
+    if (!root) return;
+    const configured = this._configuredModules();
+    for (const row of root.querySelectorAll(".sml-module-row")) {
+      const id = row.dataset.moduleId;
+      const checked = this._isModuleChecked(id);
+      const input = row.querySelector('input[type="checkbox"]');
+      if (input && input.checked !== checked) input.checked = checked;
+      row.classList.toggle("is-checked", checked);
+      row.classList.toggle("is-changed", checked !== configured.has(id));
+    }
+    const changes = summarizeDraft(this._desiredModuleIds(), configured);
+    const dirty = changes.on.length + changes.off.length > 0;
+    const summary = root.querySelector('[data-role="module-summary"]');
+    if (summary) {
+      summary.textContent = describeModuleChanges(changes);
+      summary.classList.toggle("is-dirty", dirty);
+    }
+    for (const button of root.querySelectorAll('[data-role="module-dirty-action"]')) button.disabled = !dirty;
+    const dot = root.querySelector('[data-role="draft-dot"]');
+    if (dot) dot.hidden = !dirty;
+    // The module tab says why it has a dot.
+    const tab = root.querySelector('[data-role="modules-tab"]');
+    if (tab && dirty) tab.dataset.tooltip = tab.dataset.unsaved ?? "";
+    else if (tab) delete tab.dataset.tooltip;
+  }
+
+  _applyModuleFilter(root = this.element) {
+    const list = root?.querySelector(".sml-module-list");
+    if (!list) return;
+    const configured = this._configuredModules();
+    let visible = 0;
+    for (const row of list.querySelectorAll(".sml-module-row")) {
+      const show = rowVisible({ active: configured.has(row.dataset.moduleId), search: row.dataset.search }, this._moduleView);
+      row.hidden = !show;
+      if (show) visible += 1;
+    }
+    for (const chip of root.querySelectorAll('[data-action="moduleFilter"]')) {
+      const active = chip.dataset.filter === this._moduleView.filter;
+      chip.classList.toggle("is-active", active);
+      chip.setAttribute("aria-pressed", String(active));
+    }
+    const empty = root.querySelector('[data-role="module-empty"]');
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  // Like Foundry's button, but Module Loadouts stays ticked: it is the window that brings the modules back.
+  _onDeactivateAllModules() {
+    const required = new Set();
+    for (const input of this.element?.querySelectorAll('.sml-module-row input[type="checkbox"]') ?? []) {
+      if (input.disabled) required.add(input.name);
+    }
+    for (const id of game.modules.keys()) {
+      if (id === MODULE_ID || required.has(id)) continue;
+      this._setModuleChecked(id, false);
+    }
+    this._syncModuleRows();
+  }
+
+  async _onSaveModules() {
+    const desired = this._desiredModuleIds();
+    const saved = await this._guard(() => saveModuleSelection(desired));
+    if (!saved) return;
+    countFeature(MODULE_ID, "moduleListSaved");
+    this._moduleDraft.clear();
+    this.render();
+  }
+
+  // The ticked modules become a loadout, the world keeps running as it is.
+  async _onSaveModulesAsLoadout() {
+    if (!canManageModules()) {
+      ui.notifications?.error(localize("SML.Notification.ManageModulesRequired"));
+      return;
+    }
+    const result = await promptProfileData(null, false, { titleKey: "SML.Modules.SaveAsTitle" });
+    if (!result) return;
+    const existing = getProfilesForScope(result.scope).profiles.find((profile) => profile.name.toLowerCase() === result.name.toLowerCase());
+    if (existing && !(await confirmDialog("SML.Dialog.Replace.Title", "SML.Dialog.Replace.Content", { name: existing.name }))) return;
+
+    const moduleIds = this._desiredModuleIds().sort(compareModuleIdsByTitle);
+    const captured = resolveProfileSettings(result.settings, moduleIds);
+    const profile = createCurrentProfile({
+      name: result.name,
+      description: result.description,
+      tags: result.tags,
+      scope: result.scope,
+      id: existing?.id ?? null,
+      createdAt: existing?.createdAt ?? null,
+      moduleIds,
+      settings: captured.settings
+    });
+    const saved = await this._guard(async () => {
+      await moveProfile(existing, profile);
+      return true;
+    });
+    if (!saved) return;
+    countFeature(MODULE_ID, "loadoutSaved");
+    countFeature(MODULE_ID, "moduleListLoadout");
+    if (captured.settings) countFeature(MODULE_ID, "loadoutSettings");
+    notifySettingsCapture(result.settings, captured);
+    ui.notifications?.info(localizeHtml("SML.Notification.ProfileSaved", { name: profile.name }));
+    this.render();
   }
 
   _applyFilter(root = this.element) {
@@ -896,7 +1226,11 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
     const profile = findProfileById(profileId);
     if (!profile) return;
     const applied = await this._guard(() => applyProfile(profile));
-    if (applied) countFeature(MODULE_ID, "loadoutApplied");
+    if (applied) {
+      countFeature(MODULE_ID, "loadoutApplied");
+      // The loadout decides now, ticks left in the module list would only contradict it.
+      this._moduleDraft.clear();
+    }
     this.render();
   }
 

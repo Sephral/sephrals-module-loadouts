@@ -7,7 +7,8 @@
 import { MODULE_ID, PROFILE_SCOPES, formatDate, getThemePreference, localize, localizeHtml, sampleModules } from "./core.mjs";
 import { normalizeProfile } from "./store.mjs";
 import { CURRENT, SETTING_KINDS, SMLCompareApp, compareSides, profileSide } from "./compare.mjs";
-import { SMLLoadoutsManager, filterPinnedRows, getManagerTemplateStrings, getStartCardStrings, presentProfile, renderImportPreview, renderPinnedForm, renderProfileForm } from "./manager.mjs";
+import { MANAGER_TABS, SMLLoadoutsManager, filterPinnedRows, getManagerTemplateStrings, getStartCardStrings, presentModuleList, presentProfile, renderImportPreview, renderPinnedForm, renderProfileForm } from "./manager.mjs";
+import { normalizeSearch } from "./module-list.mjs";
 import { renderConfirmContent } from "./apply.mjs";
 import { HUNT_MODES, HUNT_PHASES, HUNT_RESULTS, SMLBugHuntPanel, normalizeHuntState, presentHuntState, renderStartContent } from "./bug-hunt.mjs";
 import { evaluateStartupCheck, renderStartupCheckContent } from "./startup-check.mjs";
@@ -17,8 +18,8 @@ import { tipListHtml } from "./tips.mjs";
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-// Actions of the manager that only look: filter by tag, open the settings.
-const LOOKING = ["filterTag", "openSettings"];
+// Actions of the manager that only look: filter by tag, open the settings, switch tabs, filter and unfold the module list.
+const LOOKING = ["filterTag", "openSettings", "switchTab", "moduleFilter", "toggleModuleDescriptions"];
 
 /* -------------------------------------------- */
 /*  The made-up modules and loadouts            */
@@ -312,12 +313,93 @@ export function buildSampleImportPlan(now = Date.now()) {
 /*  Windows                                     */
 /* -------------------------------------------- */
 
+/**
+ * The rows of the module list sample: what the made-up world runs, two ticks not saved yet (Dicebox off, Fogwalker on)
+ * and one module of each state the real list knows (verified, untested, blocked by a missing dependency, too new for
+ * the game system, pinned, with compendiums and translations).
+ */
+const SAMPLE_ACTIVE = ["sample-brightwick", "sample-dicebox", "sample-mapleleaf", "sample-cobalt", "sample-harrow", "sample-bellows"];
+const SAMPLE_DRAFT = [["sample-dicebox", false], ["sample-fogwalker", true]];
+
+export function buildSampleModuleRows(checked = (id) => new Map(SAMPLE_DRAFT).get(id) ?? SAMPLE_ACTIVE.includes(id)) {
+  registerSampleModules();
+  const badge = (type, tooltip, version) => ({
+    type,
+    tooltip,
+    label: version,
+    icon: type === "error" ? "fa-solid fa-file-slash" : type === "warning" ? "fa-solid fa-triangle-exclamation" : "fa-solid fa-code-branch"
+  });
+  const verified = (version) => badge("success", game.i18n.localize("SETUP.Verified"), version);
+  const extra = {
+    "sample-brightwick": { hasPacks: true, hasLanguages: true, documents: localize("SML.Sample.ModuleDocuments") },
+    "sample-dicebox": { pinned: true },
+    "sample-fogwalker": { requires: [{ id: "sample-bellows", title: "Bellows Library", state: "ok", tooltip: "" }] },
+    "sample-mapleleaf": { badgeType: "warning", hasLanguages: true },
+    "sample-marrow": {
+      blocked: localize("SML.Modules.DependencyIssues"),
+      requires: [{ id: "sample-echoes", title: "sample-echoes", state: "error", tooltip: localize("SML.Modules.DepNotInstalled") }]
+    },
+    "sample-hexcraft": { blocked: localize("SML.Modules.SystemTooOld", { system: localize("SML.Sample.System"), minimum: "6.0.0", version: "5.3.3" }) }
+  };
+  return MODULES.map((entry) => {
+    const more = extra[entry.id] ?? {};
+    const active = SAMPLE_ACTIVE.includes(entry.id);
+    const isChecked = checked(entry.id);
+    const type = more.blocked ? "error" : more.badgeType ?? "success";
+    return {
+      id: entry.id,
+      title: entry.title,
+      version: entry.version,
+      active,
+      checked: isChecked,
+      changed: isChecked !== active,
+      required: false,
+      disabled: Boolean(more.blocked) && !isChecked,
+      tooltip: more.blocked ?? "",
+      pinned: Boolean(more.pinned),
+      self: false,
+      badge: type === "success" ? verified(entry.version) : badge(type, more.blocked ?? game.i18n.format("SETUP.CompatibilityRiskWithVersion", { version: "13" }), entry.version),
+      hasPacks: Boolean(more.hasPacks),
+      hasLanguages: Boolean(more.hasLanguages),
+      description: `<p>${localize("SML.Sample.ModuleDescription", { title: entry.title })}</p>`,
+      authors: "Ada Quill",
+      authorsLabel: localize("SML.Modules.Author"),
+      url: `https://example.invalid/${entry.id}`,
+      readme: "",
+      bugs: "",
+      requires: more.requires ?? [],
+      documents: more.documents ?? "",
+      documentsVerbose: more.documents ?? "",
+      search: normalizeSearch(`${entry.id} ${entry.title} Ada Quill`)
+    };
+  }).sort((left, right) => left.title.localeCompare(right.title));
+}
+
 class SampleManager extends SMLLoadoutsManager {
-  constructor({ notices = false, startCard = false, ...options } = {}) {
+  constructor({ notices = false, startCard = false, tab = MANAGER_TABS.LOADOUTS, ...options } = {}) {
     super(options);
     this.notices = notices;
     this.startCard = startCard;
+    this._tab = tab;
     this._openDetails = new Set(["sample-prep"]);
+    this._moduleDraft = new Map(SAMPLE_DRAFT);
+    this._moduleView.expanded = tab === MANAGER_TABS.MODULES;
+  }
+
+  // The list works on the made-up world: what it runs and what is ticked.
+  _configuredModules() {
+    return new Set(SAMPLE_ACTIVE);
+  }
+
+  _desiredModuleIds() {
+    return MODULE_IDS.filter((id) => this._isModuleChecked(id));
+  }
+
+  // A tick would change the module state, the sample only says that it does nothing.
+  _onModuleToggle(event) {
+    const input = event.currentTarget ?? event.target;
+    if (input) input.checked = !input.checked;
+    sampleBlocked();
   }
 
   async _prepareContext() {
@@ -327,7 +409,17 @@ class SampleManager extends SMLLoadoutsManager {
     this._profiles = new Map(profiles.map((profile) => [profile.id, profile]));
     const tags = Array.from(new Set(profiles.flatMap((profile) => profile.tags ?? []))).sort();
     const worldCount = profiles.filter((profile) => profile.scope === PROFILE_SCOPES.WORLD).length;
+    const tabModules = this._tab === MANAGER_TABS.MODULES;
+    const moduleList = presentModuleList({
+      editable: !this.notices,
+      filter: this._moduleView.filter,
+      query: this._moduleView.query,
+      expanded: this._moduleView.expanded,
+      rows: buildSampleModuleRows((id) => this._isModuleChecked(id)).filter((row) => !this.notices || row.active)
+    });
     return {
+      tabModules,
+      moduleList,
       strings: getManagerTemplateStrings({ worldName: localize("SML.Sample.World"), currentActiveCount: 9, worldCount, globalCount: profiles.length - worldCount, pinnedCount: 1 }),
       canManage: !this.notices,
       installationUnavailable: this.notices,
@@ -481,6 +573,7 @@ export function sampleWindows() {
     entry("Loadouts", "list", "List", () => openManagerSample("list")),
     entry("Loadouts", "notices", "Notices", () => openManagerSample("notices", { notices: true })),
     entry("Loadouts", "start-card", "StartCard", () => openManagerSample("start-card", { startCard: true })),
+    entry("Loadouts", "modules", "Modules", () => openManagerSample("modules", { tab: MANAGER_TABS.MODULES })),
     entry("Loadouts", "compare", "Compare", () => openCompareSample("compare", { a: "sample-night", b: "sample-prep" })),
     entry("Loadouts", "compare-now", "CompareNow", () => openCompareSample("compare-now", { a: CURRENT, b: "sample-prep" })),
 

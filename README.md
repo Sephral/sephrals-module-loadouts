@@ -21,13 +21,13 @@
 * **No broken worlds:** required dependencies are switched on for you, and missing ones stop the switch before anything breaks. Missing modules link to their package page.
 * **One world or all of them:** keep a loadout in a single world or share it with every world, every gamemaster and every browser of your installation.
 * **Stay organized:** tags, search, duplicates for variants and a JSON export to back up or share your loadouts, with a preview on import.
-* **Right where you need it:** the module button in Foundry's settings sidebar opens your loadouts, Shift+click still opens Foundry's list. A hotbar macro switches loadouts too.
+* **Your module list, with loadouts next to it:** the module button in Foundry's settings sidebar opens a module list that does everything Foundry's does, from dependencies to deactivate all. It marks every change before you save, turns your ticks into a loadout and keeps the previous state for undo. Shift+click still opens Foundry's list. A hotbar macro switches loadouts too.
 
 ## How it works
 
-1. Click the module management button in Foundry's settings sidebar.
-2. Save your current setup as a loadout, for example *Game Night*, with or without its settings.
-3. Later, pick a loadout such as *Prep*, *Minimal* or *Debug* and apply it.
+1. Click the module management button in Foundry's settings sidebar and tick the modules you want.
+2. Save your setup as a loadout, for example *Game Night*, with or without its settings.
+3. Later, pick a loadout such as *Prep*, *Minimal* or *Debug* on the *Loadouts* tab and apply it.
 
 ## Install
 

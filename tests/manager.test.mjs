@@ -250,7 +250,7 @@ test("the gear in the title bar opens the module's tab of Foundry's settings", a
   assert.equal(await __test__.openModuleSettings(), null);
 });
 
-test("Manage Modules in the sidebar opens the loadouts, Shift+click and the switched off setting keep Foundry's list", async () => {
+test("Manage Modules in the sidebar opens the module list of the manager, Shift+click and the switched off setting keep Foundry's list", async () => {
   const fakeButton = () => {
     const button = { dataset: {}, listeners: [] };
     button.addEventListener = (type, listener) => button.listeners.push([type, listener]);
@@ -278,6 +278,8 @@ test("Manage Modules in the sidebar opens the loadouts, Shift+click and the swit
   await flushPromises();
   const manager = __test__.getManagerApp();
   assert.ok(manager?.renderCalls.length >= 1);
+  // The button stands for Foundry's module management, so the manager opens on its module list.
+  assert.equal(manager._tab, "modules");
   await manager.close();
 
   const shifted = click(button, { shiftKey: true });

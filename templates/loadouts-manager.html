@@ -20,6 +20,111 @@
     </div>
   </section>
 
+  <nav class="sml-tabs" role="tablist" aria-label="{{strings.tabsLabel}}">
+    <button type="button" role="tab" class="sml-tab{{#if tabModules}} is-active{{/if}}" data-action="switchTab" data-tab="modules" data-role="modules-tab" data-unsaved="{{strings.unsavedDot}}"{{#if moduleList.dirty}} data-tooltip="{{strings.unsavedDot}}"{{/if}} aria-selected="{{#if tabModules}}true{{else}}false{{/if}}">
+      <i class="fa-solid fa-cube" inert></i>
+      <span>{{strings.tabModules}}</span>
+      <span class="sml-tab-dot" data-role="draft-dot" aria-hidden="true"{{#unless moduleList.dirty}} hidden{{/unless}}></span>
+    </button>
+    <button type="button" role="tab" class="sml-tab{{#unless tabModules}} is-active{{/unless}}" data-action="switchTab" data-tab="loadouts" aria-selected="{{#if tabModules}}false{{else}}true{{/if}}">
+      <i class="fa-solid fa-layer-group" inert></i>
+      <span>{{strings.tabLoadouts}}</span>
+    </button>
+  </nav>
+
+  {{#if tabModules}}
+  <section class="sml-panel sml-modules-panel">
+    <header class="sml-panel-header">
+      <div class="sml-panel-heading">
+        <span class="sml-panel-title">{{moduleList.strings.title}}</span>
+        <span class="sml-panel-hint">{{moduleList.strings.hint}}</span>
+      </div>
+    </header>
+
+    {{#unless canManage}}
+    <section class="sml-banner sml-banner-warning">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <span>{{strings.permissionWarning}}</span>
+    </section>
+    {{/unless}}
+
+    <section class="sml-filter-bar sml-module-filter">
+      <input type="search" class="sml-filter-search" data-role="module-search" value="{{moduleList.query}}" placeholder="{{moduleList.strings.searchPlaceholder}}" aria-label="{{moduleList.strings.searchLabel}}">
+      <div class="sml-tag-chips" role="group" aria-label="{{moduleList.strings.filterLabel}}">
+        {{#each moduleList.filters}}
+        <button type="button" class="sml-tag-chip{{#if active}} is-active{{/if}}" data-action="moduleFilter" data-filter="{{id}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}</button>
+        {{/each}}
+      </div>
+      <button type="button" class="sml-inline-action sml-module-expand" data-action="toggleModuleDescriptions" aria-pressed="{{#if moduleList.expanded}}true{{else}}false{{/if}}">
+        <i class="fa-solid fa-angles-{{#if moduleList.expanded}}up{{else}}down{{/if}}" inert></i>
+        <span>{{moduleList.strings.expand}}</span>
+      </button>
+    </section>
+
+    <ul class="sml-module-list{{#if moduleList.expanded}} is-expanded{{/if}}">
+      {{#each moduleList.rows}}
+      <li class="sml-module-row{{#if checked}} is-checked{{/if}}{{#if changed}} is-changed{{/if}}" data-module-id="{{id}}" data-search="{{search}}"{{#unless visible}} hidden{{/unless}}>
+        <div class="sml-module-head">
+          <label class="sml-module-label"{{#if tooltip}} data-tooltip="{{tooltip}}"{{/if}}>
+            <input type="checkbox" name="{{id}}"{{#if checked}} checked{{/if}}{{#if disabled}} disabled{{/if}}>
+            <span class="sml-module-name">
+              <span class="sml-module-title">{{title}}</span>
+              {{#if documents}}<span class="sml-module-docs" data-tooltip-html="{{documentsVerbose}}">{{{documents}}}</span>{{/if}}
+            </span>
+          </label>
+          <span class="sml-module-tags">
+            <span class="sml-badge sml-module-change is-on" data-tooltip="{{../moduleList.strings.turnsOnHint}}">{{../moduleList.strings.turnsOn}}</span>
+            <span class="sml-badge sml-module-change is-off" data-tooltip="{{../moduleList.strings.turnsOffHint}}">{{../moduleList.strings.turnsOff}}</span>
+            {{#if pinned}}<span class="sml-module-icon" data-tooltip="{{../moduleList.strings.pinned}}" aria-label="{{../moduleList.strings.pinned}}"><i class="fa-solid fa-thumbtack" inert></i></span>{{/if}}
+            {{#if hasPacks}}<span class="sml-module-icon" data-tooltip="{{../moduleList.strings.compendium}}" aria-label="{{../moduleList.strings.compendium}}"><i class="fa-solid fa-book" inert></i></span>{{/if}}
+            {{#if hasLanguages}}<span class="sml-module-icon" data-tooltip="{{../moduleList.strings.languages}}" aria-label="{{../moduleList.strings.languages}}"><i class="fa-solid fa-language" inert></i></span>{{/if}}
+            {{#if badge}}<span class="sml-module-version is-{{badge.type}}" data-tooltip-html="{{badge.tooltip}}"><i class="{{badge.icon}}" inert></i>{{badge.label}}</span>{{else}}<span class="sml-module-version">{{version}}</span>{{/if}}
+          </span>
+        </div>
+        <div class="sml-module-description">
+          {{{description}}}
+          <ul class="sml-module-meta">
+            {{#if authors}}<li><strong>{{authorsLabel}}:</strong> {{{authors}}}</li>{{/if}}
+            {{#if url}}<li><strong>{{../moduleList.strings.url}}:</strong> <a href="{{url}}" target="_blank" rel="noopener">{{url}}</a></li>{{/if}}
+            {{#if readme}}<li><strong>{{../moduleList.strings.readme}}:</strong> <a href="{{readme}}" target="_blank" rel="noopener">{{readme}}</a></li>{{/if}}
+            {{#if bugs}}<li><strong>{{../moduleList.strings.bugs}}:</strong> <a href="{{bugs}}" target="_blank" rel="noopener">{{bugs}}</a></li>{{/if}}
+            {{#if requires.length}}
+            <li><strong>{{../moduleList.strings.requires}}:</strong>
+              {{#each requires}}<span class="sml-badge sml-module-dep is-{{state}}"{{#if tooltip}} data-tooltip="{{tooltip}}"{{/if}}>{{title}}</span>{{/each}}
+            </li>
+            {{/if}}
+          </ul>
+        </div>
+      </li>
+      {{/each}}
+    </ul>
+    <p class="notes sml-filter-empty" data-role="module-empty" hidden>{{moduleList.strings.empty}}</p>
+
+    {{#if canManage}}
+    <footer class="sml-module-footer">
+      <span class="sml-module-summary{{#if moduleList.dirty}} is-dirty{{/if}}" data-role="module-summary" aria-live="polite">{{moduleList.summary}}</span>
+      <div class="sml-toolbar">
+        <button type="button" class="sml-inline-action" data-action="resetModules" data-role="module-dirty-action"{{#unless moduleList.dirty}} disabled{{/unless}}>
+          <i class="fa-solid fa-rotate-left" inert></i>
+          <span>{{moduleList.strings.reset}}</span>
+        </button>
+        <button type="button" class="sml-inline-action" data-action="deactivateAllModules" data-tooltip="{{moduleList.strings.deactivateAllHint}}">
+          <i class="fa-solid fa-ban" inert></i>
+          <span>{{moduleList.strings.deactivateAll}}</span>
+        </button>
+        <button type="button" class="sml-inline-action" data-action="saveModulesAsLoadout" data-tooltip="{{moduleList.strings.saveAsLoadoutHint}}">
+          <i class="fa-solid fa-layer-group" inert></i>
+          <span>{{moduleList.strings.saveAsLoadout}}</span>
+        </button>
+        <button type="button" class="sml-inline-action is-primary" data-action="saveModules" data-role="module-dirty-action"{{#unless moduleList.dirty}} disabled{{/unless}}>
+          <i class="fa-solid fa-floppy-disk" inert></i>
+          <span>{{moduleList.strings.save}}</span>
+        </button>
+      </div>
+    </footer>
+    {{/if}}
+  </section>
+  {{else}}
   <section class="sml-panel">
     <header class="sml-panel-header">
       <div class="sml-panel-heading">
@@ -264,4 +369,5 @@
     {{/unless}}
     {{/if}}
   </section>
+  {{/if}}
 </div>

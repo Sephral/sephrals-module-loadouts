@@ -8,6 +8,7 @@ import * as startupCheck from "./startup-check.mjs";
 import * as apply from "./apply.mjs";
 import * as bugHunt from "./bug-hunt.mjs";
 import * as manager from "./manager.mjs";
+import * as moduleList from "./module-list.mjs";
 import * as compare from "./compare.mjs";
 import * as starters from "./starters.mjs";
 import * as selfTest from "./selftest.mjs";
@@ -201,7 +202,7 @@ Hooks.once("init", () => {
   registerDebug();
 
   registerUsage(MODULE_ID, {
-    features: ["loadoutApplied", "loadoutSaved", "loadoutSettings", "loadoutsExported", "loadoutsImported", "pinnedSaved", "bugHuntStarted", "checkUndo", "selfTestRun", "starterCreated", "loadoutCompared"],
+    features: ["loadoutApplied", "loadoutSaved", "loadoutSettings", "loadoutsExported", "loadoutsImported", "pinnedSaved", "bugHuntStarted", "checkUndo", "selfTestRun", "starterCreated", "loadoutCompared", "moduleListSaved", "moduleListLoadout"],
     settings: [UI_THEME_SETTING, UI_LANGUAGE_SETTING, CHECK_DISPLAY_SETTING, SHOW_START_CARD_SETTING, REPLACE_MODULE_BUTTON_SETTING]
   });
 
@@ -292,6 +293,7 @@ export const __test__ = {
   ...apply,
   ...bugHunt,
   ...manager,
+  ...moduleList,
   ...compare,
   ...starters,
   ...selfTest,

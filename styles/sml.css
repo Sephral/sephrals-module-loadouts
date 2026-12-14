@@ -1171,3 +1171,385 @@
     columns: 1;
   }
 }
+
+/* Tabs of the manager: the module list and the loadouts. */
+.sml-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 0.3rem;
+}
+
+.sml-app .sml-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0.34rem 0.85rem;
+  border: 1px solid var(--sml-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--sml-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.sml-app .sml-tab:hover,
+.sml-app .sml-tab:focus-visible {
+  border-color: rgba(181, 81, 45, 0.38);
+  color: var(--sml-ink);
+  box-shadow: 0 0 0 2px rgba(181, 81, 45, 0.12);
+}
+
+.sml-app .sml-tab.is-active {
+  background: var(--sml-accent);
+  border-color: var(--sml-accent);
+  color: #fff8f4;
+}
+
+.sml-tab-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #e2a33b;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+.sml-tab-dot[hidden] {
+  display: none;
+}
+
+/* The module list. */
+.sml-module-filter .sml-module-expand {
+  margin-left: auto;
+}
+
+.sml-module-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.2rem 0 0;
+  overflow: auto;
+  list-style: none;
+  border-top: 1px solid var(--sml-line);
+}
+
+.sml-module-list::-webkit-scrollbar {
+  width: 10px;
+}
+
+.sml-module-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(95, 72, 54, 0.24);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.sml-module-row {
+  display: block;
+  margin: 0;
+  padding: 0.3rem 0.35rem;
+  border-bottom: 1px solid var(--sml-line);
+}
+
+.sml-module-row[hidden] {
+  display: none;
+}
+
+.sml-module-row.is-changed {
+  background: rgba(226, 163, 59, 0.12);
+}
+
+.sml-module-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.sml-module-label {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.sml-module-label input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.sml-module-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sml-module-title {
+  overflow: hidden;
+  color: var(--sml-ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sml-module-docs {
+  overflow: hidden;
+  color: var(--sml-muted);
+  font-size: 0.72rem;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sml-module-tags {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.sml-module-change {
+  display: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sml-module-row.is-changed.is-checked .sml-module-change.is-on,
+.sml-module-row.is-changed:not(.is-checked) .sml-module-change.is-off {
+  display: inline-flex;
+}
+
+.sml-module-change.is-on {
+  background: var(--sml-green-soft);
+  color: var(--sml-green);
+}
+
+.sml-module-change.is-off {
+  background: var(--sml-rose-soft);
+  color: var(--sml-rose);
+}
+
+.sml-module-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 6px;
+  background: rgba(84, 94, 117, 0.1);
+  color: var(--sml-muted);
+  font-size: 0.7rem;
+}
+
+.sml-module-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.35rem;
+  padding: 0 0.4rem;
+  border-radius: 6px;
+  background: rgba(84, 94, 117, 0.1);
+  color: var(--sml-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sml-module-version.is-success {
+  background: var(--sml-green-soft);
+  color: var(--sml-green);
+}
+
+.sml-module-version.is-warning {
+  background: rgba(226, 163, 59, 0.2);
+  color: #8a5a12;
+}
+
+.sml-module-version.is-error {
+  background: var(--sml-rose-soft);
+  color: var(--sml-rose);
+}
+
+.sml-module-description {
+  display: none;
+  margin: 0.25rem 0 0.1rem 1.9rem;
+  color: var(--sml-ink);
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.sml-module-list.is-expanded .sml-module-description {
+  display: block;
+}
+
+.sml-module-description p {
+  margin: 0 0 0.25rem;
+}
+
+.sml-module-description a {
+  color: var(--sml-accent);
+  overflow-wrap: anywhere;
+}
+
+.sml-module-meta {
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--sml-muted);
+}
+
+.sml-module-meta li {
+  margin: 0.05rem 0;
+}
+
+.sml-module-meta strong {
+  color: var(--sml-ink);
+}
+
+.sml-module-dep {
+  margin: 0 0.2rem 0 0;
+}
+
+.sml-module-dep.is-warning {
+  background: rgba(226, 163, 59, 0.2);
+  color: #8a5a12;
+}
+
+.sml-module-dep.is-error {
+  background: var(--sml-rose-soft);
+  color: var(--sml-rose);
+}
+
+.sml-module-footer {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.7rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--sml-line);
+}
+
+.sml-module-summary {
+  color: var(--sml-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.sml-module-summary.is-dirty {
+  color: #8a5a12;
+  font-weight: 700;
+}
+
+.sml-app .sml-inline-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* Checkboxes on paper: Foundry's dark boxes would vanish. */
+.sml-app[data-ui-theme="signature"] .sml-module-row input[type="checkbox"] {
+  --checkbox-background-color: rgba(73, 49, 32, 0.2);
+  --checkbox-checked-color: var(--sml-accent);
+  --checkbox-disabled-color: rgba(73, 49, 32, 0.32);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-tab {
+  background: rgba(58, 61, 68, 0.88);
+  border-color: rgba(218, 197, 167, 0.2);
+  border-radius: 4px;
+  color: rgba(240, 240, 224, 0.8);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-tab:hover,
+.sml-app[data-ui-theme="foundry"] .sml-tab:focus-visible {
+  border-color: rgba(218, 197, 167, 0.45);
+  color: var(--color-light-1, #f0f0e0);
+  box-shadow: 0 0 0 2px rgba(218, 197, 167, 0.1);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-tab.is-active {
+  background: rgba(91, 75, 56, 0.92);
+  border-color: rgba(218, 197, 167, 0.55);
+  color: var(--color-light-1, #f0f0e0);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-tab-dot {
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-list,
+.sml-app[data-ui-theme="foundry"] .sml-module-row,
+.sml-app[data-ui-theme="foundry"] .sml-module-footer {
+  border-color: rgba(218, 197, 167, 0.16);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-row.is-changed {
+  background: rgba(226, 163, 59, 0.1);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-title,
+.sml-app[data-ui-theme="foundry"] .sml-module-description,
+.sml-app[data-ui-theme="foundry"] .sml-module-meta strong {
+  color: var(--color-light-1, #f0f0e0);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-docs,
+.sml-app[data-ui-theme="foundry"] .sml-module-meta,
+.sml-app[data-ui-theme="foundry"] .sml-module-summary {
+  color: rgba(240, 240, 224, 0.7);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-icon,
+.sml-app[data-ui-theme="foundry"] .sml-module-version {
+  background: rgba(0, 0, 0, 0.25);
+  color: rgba(240, 240, 224, 0.8);
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-version.is-success,
+.sml-app[data-ui-theme="foundry"] .sml-module-change.is-on {
+  background: rgba(45, 119, 83, 0.28);
+  color: #b8dabd;
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-version.is-warning,
+.sml-app[data-ui-theme="foundry"] .sml-module-dep.is-warning {
+  background: rgba(226, 163, 59, 0.22);
+  color: #ecc98a;
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-version.is-error,
+.sml-app[data-ui-theme="foundry"] .sml-module-dep.is-error,
+.sml-app[data-ui-theme="foundry"] .sml-module-change.is-off {
+  background: rgba(140, 62, 71, 0.3);
+  color: #e0b8bf;
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-description a {
+  color: #d7c2a0;
+}
+
+.sml-app[data-ui-theme="foundry"] .sml-module-summary.is-dirty {
+  color: #ecc98a;
+}
+
+/* Empty boxes stay visible on the dark panel. */
+.sml-app[data-ui-theme="foundry"] .sml-module-row input[type="checkbox"] {
+  --checkbox-background-color: rgba(240, 240, 224, 0.2);
+  --checkbox-disabled-color: rgba(240, 240, 224, 0.1);
+}

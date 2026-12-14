@@ -7,7 +7,7 @@ const env = createTestEnvironment();
 const { __test__ } = await import(modulePath("scripts/sml.js"));
 
 const PROBLEM_KEYS = [
-  "Configuration", "Reload", "ModuleManagement", "Hotkey", "Texts", "CurrentLoadout",
+  "Configuration", "Reload", "ModuleManagement", "ModuleList", "Hotkey", "Texts", "CurrentLoadout",
   "SettingsStorage", "SettingsRoundTrip", "InstallationRead", "InstallationUpload", "Permission"
 ];
 
@@ -103,7 +103,8 @@ test("a renamed Manage Modules window and a missing reload prompt are reported",
   delete globalThis.foundry.applications.settings.SettingsConfig.reloadConfirm;
   try {
     const { problems } = await __test__.checkIntegrations();
-    assert.deepEqual(problemKeys(problems).sort(), ["ModuleManagement", "Reload"]);
+    // The renamed window also lacks the helper of the module list.
+    assert.deepEqual(problemKeys(problems).sort(), ["ModuleList", "ModuleManagement", "Reload"]);
   } finally {
     apps.ModuleManagement = original;
     globalThis.foundry.applications.settings.SettingsConfig.reloadConfirm = reload;

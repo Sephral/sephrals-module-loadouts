@@ -391,10 +391,26 @@ export function createTestEnvironment() {
           // A class, like Foundry's: its name gives the render hook "renderModuleManagement".
           ModuleManagement: class ModuleManagement {
             static SETTING = "moduleConfiguration";
+
+            // The helper the module list borrows for its document counts.
+            _formatDocumentSummary() {
+              return "";
+            }
           }
         }
       },
       settings: {
+        // Foundry's dependency question of the module list: asks nothing in the tests.
+        DependencyResolution: class DependencyResolution {
+          constructor(options = {}) {
+            this.options = options;
+            this.needsResolving = false;
+          }
+
+          _getRootRequiredBy() {
+            return new Set();
+          }
+        },
         SettingsConfig: {
           reloadConfirm(options) {
             state.reloadCalls.push(options);
