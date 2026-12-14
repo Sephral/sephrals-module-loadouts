@@ -21,11 +21,11 @@
 * **No broken worlds:** required dependencies are switched on for you, and missing ones stop the switch before anything breaks. Missing modules link to their package page.
 * **One world or all of them:** keep a loadout in a single world or share it with every world, every gamemaster and every browser of your installation.
 * **Stay organized:** tags, search, duplicates for variants and a JSON export to back up or share your loadouts, with a preview on import.
-* **Right where you need it:** open the manager from Foundry's Manage Modules window or from the settings. A hotbar macro switches loadouts too.
+* **Right where you need it:** the module button in Foundry's settings sidebar opens your loadouts, Shift+click still opens Foundry's list. A hotbar macro switches loadouts too.
 
 ## How it works
 
-1. Open **Manage Modules** and click the layers icon in its title bar.
+1. Click the module management button in Foundry's settings sidebar.
 2. Save your current setup as a loadout, for example *Game Night*, with or without its settings.
 3. Later, pick a loadout such as *Prep*, *Minimal* or *Debug* and apply it.
 

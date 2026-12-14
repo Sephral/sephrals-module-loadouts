@@ -332,5 +332,9 @@
   "SML.Tips.bugHunt": "\"Bug Hunt\" switches modules off and on step by step until you know which one causes a problem.",
   "SML.Tips.import": "\"Import\" brings loadouts back from a file, for example from another installation.",
   "SML.Tips.undo": "If a loadout causes trouble at the start, the check offers \"Undo\" and switches back to the previous modules.",
-  "SML.Sample.Tips": "Tips (Did you know?)"
+  "SML.Sample.Tips": "Tips (Did you know?)",
+  "SML.Settings.ReplaceButton.Name": "Loadouts instead of module list",
+  "SML.Settings.ReplaceButton.Hint": "The module management button in the sidebar settings opens the Loadout Manager. Foundry’s own module list opens with Shift+click on the button or from the cube at the top of the manager.",
+  "SML.ModuleButton.Tooltip": "Opens the Loadout Manager. Shift+click: Foundry’s module list",
+  "SML.Actions.OpenModuleList": "Open Foundry’s module list"
 }

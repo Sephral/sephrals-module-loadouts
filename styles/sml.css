@@ -190,6 +190,7 @@
 .sml-inline-action,
 .sml-profile-actions button {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
@@ -306,7 +307,8 @@
 
 .sml-profile-actions {
   display: grid;
-  grid-template-columns: repeat(2, minmax(5.2rem, 6rem));
+  /* Columns as wide as their longest label, so "Compare with now" stays on one line. */
+  grid-template-columns: repeat(2, minmax(5.2rem, max-content));
   gap: 0.22rem;
   align-content: start;
 }

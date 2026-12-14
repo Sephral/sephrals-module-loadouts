@@ -4,7 +4,7 @@ This manual covers the details. For a quick overview see the [README](README.md)
 
 ## Opening the manager
 
-Open the manager from Foundry's settings menu via **Sephral’s Module Loadouts** (`Open Loadout Manager`), with the layers icon in the title bar of the core **Manage Modules** window or with `Ctrl + Shift + L`. Managing loadouts needs the Foundry permission to manage modules. Gamemasters without it see the loadouts read-only, players without it cannot open the manager. The gear in the manager's title bar opens the module settings.
+The module management button in Foundry's settings sidebar (**Manage Modules** on Foundry 13, **Module Management** on Foundry 14) opens the manager. Foundry's own module list opens with Shift+click on that button or with the cube in the manager's title bar. The world setting **Loadouts instead of module list** (default on) gives the button back to Foundry. The manager also opens from Foundry's settings menu via **Sephral’s Module Loadouts** (`Open Loadout Manager`), with the layers icon in the title bar of Foundry's module list or with `Ctrl + Shift + L`. Managing loadouts needs the Foundry permission to manage modules. Gamemasters without it see the loadouts read-only, players without it cannot open the manager. The gear in the manager's title bar opens the module settings.
 
 ## Features
 
@@ -135,7 +135,7 @@ With the GM’s consent only the active GM’s browser counts, and it sends at m
 
 * on how many of the last 30 days the module was used
 * how often loadouts are saved (and whether with settings), start loadouts are created, loadouts are compared and applied, loadouts are exported or imported, pinned modules are saved, a bug hunt starts, an apply is undone in the check after the restart and the self test runs
-* the settings *Manager design*, *Language*, *Check after restart* and *Offer start loadouts* (only the chosen option)
+* the settings *Manager design*, *Language*, *Check after restart*, *Offer start loadouts* and *Loadouts instead of module list* (only the chosen option)
 * where errors occur in the module code: file, line, error type and whether the error arose in the module itself, in Foundry, in the game system or in another module, never the error message or the name of another module
 
 No names, chat messages, notes, dice results or other content of the world are sent.

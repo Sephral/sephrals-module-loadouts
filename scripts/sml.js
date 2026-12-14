@@ -31,6 +31,7 @@ const {
   INSTALLATION_REVISION_SETTING,
   MODULE_ID,
   PINNED_MODULES_SETTING,
+  REPLACE_MODULE_BUTTON_SETTING,
   SHOW_START_CARD_SETTING,
   TESTED_VERSIONS,
   UI_LANGUAGE_SETTING,
@@ -150,6 +151,15 @@ Hooks.once("init", () => {
     onChange: () => refreshManager()
   });
 
+  game.settings.register(MODULE_ID, REPLACE_MODULE_BUTTON_SETTING, {
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    name: localize("SML.Settings.ReplaceButton.Name"),
+    hint: localize("SML.Settings.ReplaceButton.Hint")
+  });
+
   game.settings.register(MODULE_ID, CHECK_MARKER_SETTING, {
     scope: "world",
     config: false,
@@ -192,7 +202,7 @@ Hooks.once("init", () => {
 
   registerUsage(MODULE_ID, {
     features: ["loadoutApplied", "loadoutSaved", "loadoutSettings", "loadoutsExported", "loadoutsImported", "pinnedSaved", "bugHuntStarted", "checkUndo", "selfTestRun", "starterCreated", "loadoutCompared"],
-    settings: [UI_THEME_SETTING, UI_LANGUAGE_SETTING, CHECK_DISPLAY_SETTING, SHOW_START_CARD_SETTING]
+    settings: [UI_THEME_SETTING, UI_LANGUAGE_SETTING, CHECK_DISPLAY_SETTING, SHOW_START_CARD_SETTING, REPLACE_MODULE_BUTTON_SETTING]
   });
 
   game.keybindings.register(MODULE_ID, "openManager", {
@@ -214,6 +224,10 @@ Hooks.once("init", () => {
 
   Hooks.on("renderModuleManagement", (app, html) => {
     manager.injectModuleManagementLauncher(app, html);
+  });
+
+  Hooks.on("renderSettings", (_app, html) => {
+    manager.takeOverModuleButton(html);
   });
 });
 

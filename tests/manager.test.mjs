@@ -212,7 +212,8 @@ test("the gear in the title bar opens the module's tab of Foundry's settings", a
   env.state.localizations.set("SML.Actions.OpenSettings", "Settings");
   const manager = new __test__.SMLLoadoutsManager();
   const frame = await manager._renderFrame({});
-  const [button] = frame.inserted;
+  // Cube first, then the gear right before the close button.
+  const [list, button] = frame.inserted;
   assert.equal(button.dataset.action, "openSettings");
   assert.equal(button.className, "header-control icon fa-solid fa-gear");
   assert.equal(button.dataset.tooltip, "Settings");
@@ -221,6 +222,10 @@ test("the gear in the title bar opens the module's tab of Foundry's settings", a
   env.state.localizations.set("SML.Actions.OpenSettings", "Einstellungen");
   manager._labelSettingsButton();
   assert.equal(button.dataset.tooltip, "Einstellungen");
+  // The cube next to it opens Foundry's own module list.
+  assert.equal(list.dataset.action, "openModuleList");
+  assert.equal(list.className, "header-control icon fa-solid fa-cube");
+  assert.equal(list.dataset.tooltip, "SML.Actions.OpenModuleList");
 
   const calls = [];
   const warn = console.warn;
@@ -243,4 +248,50 @@ test("the gear in the title bar opens the module's tab of Foundry's settings", a
     delete env.game.settings.sheet;
   }
   assert.equal(await __test__.openModuleSettings(), null);
+});
+
+test("Manage Modules in the sidebar opens the loadouts, Shift+click and the switched off setting keep Foundry's list", async () => {
+  const fakeButton = () => {
+    const button = { dataset: {}, listeners: [] };
+    button.addEventListener = (type, listener) => button.listeners.push([type, listener]);
+    return button;
+  };
+  const click = (button, { shiftKey = false } = {}) => {
+    const event = { shiftKey, prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } };
+    for (const [type, listener] of button.listeners) if (type === "click") listener(event);
+    return event;
+  };
+  const sidebar = (button) => ({
+    querySelector: (selector) => (selector === 'button[data-action="openApp"][data-app="modules"]' ? button : null)
+  });
+  env.state.localizations.set("SML.ModuleButton.Tooltip", "Opens Module Loadouts");
+  const button = fakeButton();
+  assert.equal(__test__.takeOverModuleButton([sidebar(button)]), button);
+  assert.equal(button.dataset.tooltip, "Opens Module Loadouts");
+  // A second render of the same button does not add a second listener.
+  assert.equal(__test__.takeOverModuleButton(sidebar(button)), null);
+  assert.equal(button.listeners.length, 1);
+
+  const plain = click(button);
+  assert.equal(plain.stopped, true);
+  assert.equal(plain.prevented, true);
+  await flushPromises();
+  const manager = __test__.getManagerApp();
+  assert.ok(manager?.renderCalls.length >= 1);
+  await manager.close();
+
+  const shifted = click(button, { shiftKey: true });
+  assert.equal(shifted.stopped, false);
+  assert.equal(__test__.getManagerApp(), null);
+
+  const key = `${__test__.MODULE_ID}.${__test__.REPLACE_MODULE_BUTTON_SETTING}`;
+  env.state.settingsRegistry.set(key, { namespace: __test__.MODULE_ID, key: __test__.REPLACE_MODULE_BUTTON_SETTING });
+  env.state.settingsValues.set(key, false);
+  assert.equal(click(button).stopped, false);
+  const fresh = fakeButton();
+  __test__.takeOverModuleButton(sidebar(fresh));
+  assert.equal(fresh.dataset.tooltip, undefined);
+
+  // No such button (a player's sidebar without it) changes nothing.
+  assert.equal(__test__.takeOverModuleButton({ querySelector: () => null }), null);
 });

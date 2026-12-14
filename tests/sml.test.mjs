@@ -138,6 +138,7 @@ test("registers settings, menu, keybinding, and ready API", async () => {
     "installationRevision",
     "pendingCheck",
     "pinnedModules",
+    "replaceModuleButton",
     "showStartCard",
     // The tips switch of the tips library (scripts/tips.mjs).
     "tips",
@@ -156,6 +157,10 @@ test("registers settings, menu, keybinding, and ready API", async () => {
   assert.equal(startCardSetting.data.scope, "world");
   assert.equal(startCardSetting.data.config, true);
   assert.equal(startCardSetting.data.default, true);
+  const replaceSetting = env.state.registerCalls.find((entry) => entry.key === __test__.REPLACE_MODULE_BUTTON_SETTING);
+  assert.equal(replaceSetting.data.scope, "world");
+  assert.equal(replaceSetting.data.config, true);
+  assert.equal(replaceSetting.data.default, true);
   const markerSetting = env.state.registerCalls.find((entry) => entry.key === __test__.CHECK_MARKER_SETTING);
   assert.equal(markerSetting.data.scope, "world");
   assert.equal(markerSetting.data.config, false);

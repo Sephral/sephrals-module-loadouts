@@ -4,6 +4,7 @@ import {
   MAX_AUTO_SNAPSHOTS,
   MODULE_ID,
   PROFILE_SCOPES,
+  REPLACE_MODULE_BUTTON_SETTING,
   applyManagerTheme,
   canManageModules,
   canOpenManager,
@@ -11,6 +12,7 @@ import {
   escapeHtml,
   formatDate,
   getCurrentActiveModuleIds,
+  getRegisteredSettingValue,
   getThemePreference,
   localize,
   localizeHtml,
@@ -107,6 +109,37 @@ export async function openModuleSettings() {
   }
   sheet.bringToFront?.();
   return sheet;
+}
+
+// Foundry's own module list, for switching single modules on and off.
+export function openModuleList() {
+  const ModuleManagement = foundry.applications?.sidebar?.apps?.ModuleManagement;
+  if (!ModuleManagement) return null;
+  const app = new ModuleManagement();
+  app.render({ force: true });
+  return app;
+}
+
+export function replacesModuleButton() {
+  return getRegisteredSettingValue(REPLACE_MODULE_BUTTON_SETTING, true) !== false;
+}
+
+// The "Manage Modules" button of the settings sidebar opens the loadout manager (setting replaceModuleButton).
+// The listener sits on the button itself and stops the click before the sidebar's own action handler sees it.
+// Shift+click, users who may not open the manager and the setting switched off keep Foundry's list.
+export function takeOverModuleButton(html) {
+  const root = html?.[0] ?? html;
+  const button = root?.querySelector?.('button[data-action="openApp"][data-app="modules"]');
+  if (!button || button.dataset.smlTakeover) return null;
+  button.dataset.smlTakeover = "true";
+  if (replacesModuleButton() && canOpenManager()) button.dataset.tooltip = localize("SML.ModuleButton.Tooltip");
+  button.addEventListener("click", (event) => {
+    if (event.shiftKey || !replacesModuleButton() || !canOpenManager()) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openManager();
+  });
+  return button;
 }
 
 export function injectModuleManagementLauncher(app, html) {
@@ -566,6 +599,9 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
       openSettings() {
         return openModuleSettings();
       },
+      openModuleList() {
+        return openModuleList();
+      },
       compareLoadouts() {
         openCompare({ a: CURRENT, b: this._profiles.values().next().value?.id ?? null });
       },
@@ -603,11 +639,17 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
     return result;
   }
 
-  // A gear in the title bar opens the module's settings.
+  // A gear in the title bar opens the module's settings, the cube next to it Foundry's own module list.
   async _renderFrame(options) {
     const frame = await super._renderFrame(options);
     const close = frame?.querySelector?.('.window-header [data-action="close"]');
     if (close) {
+      const list = document.createElement("button");
+      list.type = "button";
+      list.className = "header-control icon fa-solid fa-cube";
+      list.dataset.action = "openModuleList";
+      close.before(list);
+      this._moduleListButton = list;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "header-control icon fa-solid fa-gear";
@@ -626,6 +668,11 @@ export class SMLLoadoutsManager extends HandlebarsApplicationMixin(ApplicationV2
     const label = localize("SML.Actions.OpenSettings");
     button.dataset.tooltip = label;
     button.setAttribute("aria-label", label);
+    const list = this._moduleListButton;
+    if (!list) return;
+    const listLabel = localize("SML.Actions.OpenModuleList");
+    list.dataset.tooltip = listLabel;
+    list.setAttribute("aria-label", listLabel);
   }
 
   async _prepareContext(options) {
