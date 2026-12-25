@@ -16,6 +16,7 @@ import * as sampleWindows from "./sample-windows.js";
 import { registerDebug } from "./debug.mjs";
 import { saveDebugFile } from "./debug-file.mjs";
 import { registerHubModule } from "./hub.mjs";
+import { registerTools } from "./menu.mjs";
 import { registerTips, tipUsed } from "./tips.mjs";
 import { managerTips } from "./manager-tips.mjs";
 import { countFeature, registerUsage } from "./usage.mjs";
@@ -46,6 +47,7 @@ const {
 
 Hooks.once("init", () => {
   registerHubModule({ moduleId: MODULE_ID, tested: TESTED_VERSIONS });
+  registerTools(MODULE_ID, { tools: [{ id: "loadouts", title: "SML.Menu.Title", icon: "fa-solid fa-boxes-stacked", category: "tech", order: 60, visible: () => core.canOpenManager(), open: () => manager.openManager() }] });
   registerTips(MODULE_ID, managerTips());
 
   game.settings.register(MODULE_ID, WORLD_PROFILES_SETTING, {

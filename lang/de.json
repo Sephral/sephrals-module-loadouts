@@ -1,5 +1,6 @@
 {
   "SML.Title": "Sephral’s Module Loadouts",
+  "SML.Menu.Title": "Loadouts",
   "SML.Settings.Menu.Name": "Sephral’s Module Loadouts",
   "SML.Settings.Menu.Label": "Loadout-Manager öffnen",
   "SML.Settings.Menu.Hint": "Modul-Aktivierungsprofile für diese Welt oder installationsweit speichern, vergleichen, anwenden, exportieren und importieren.",
