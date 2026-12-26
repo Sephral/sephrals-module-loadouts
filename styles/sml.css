@@ -1059,14 +1059,29 @@
 }
 
 .sml-compare-panel {
+  /* The swap button between the two choices: the lists below leave the same gap, each stands under its choice. */
+  --sml-swap: 1.5rem;
   overflow: hidden;
 }
 
 .sml-compare-pick {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--sml-swap) minmax(0, 1fr);
   align-items: end;
   gap: 0.5rem;
+  /* The lists scroll: the choices keep the same room free on the right, with a little space for the focus ring */
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  flex: none;
+  margin: -3px 0 -3px -3px;
+  padding: 3px 0.2rem 3px 3px;
+}
+
+.sml-app .sml-compare-swap {
+  display: grid;
+  place-items: center;
+  height: var(--input-height, 2rem);
+  justify-self: center;
 }
 
 .sml-compare-side {
@@ -1084,6 +1099,7 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: auto;
+  scrollbar-gutter: stable;
   gap: 0.5rem;
   padding-right: 0.2rem;
 }
@@ -1091,7 +1107,7 @@
 .sml-compare-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem 0.9rem;
+  gap: 0.5rem calc(var(--sml-swap) + 1rem);
 }
 
 .sml-compare-settings {
